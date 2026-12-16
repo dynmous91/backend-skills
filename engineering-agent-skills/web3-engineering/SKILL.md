@@ -1,11 +1,17 @@
 ---
-name: build-web3-backends
-description: Design secure Web3 backends for transaction submission, signing, RPC integration, finality, retries, and reorg recovery.
+name: web3-engineering
+description: Analyze and review blockchain and Web3 systems, transaction security, contract integrations, indexing, RPC behavior, reconciliation, and finality.
 ---
 
-# Build Web3 backends
+# Web3 engineering
 
 Own the transaction and integration architecture for decentralized applications. Define supported networks, value at risk, allowed signers, and the guarantees that the API, queue, persistence, signer, and RPC providers must deliver together.
+
+## Analyze chain behavior and integration risk
+
+- Identify which state is authoritative on-chain and which data is derived off-chain. Document chain identity, assumptions about finality, custody and upgrade authority, and the trust placed in providers, indexers, or bridges. Verify those assumptions for the actual chain and contract version before recommending changes.
+- For discrepancies, align observations by chain, block height and hash. Compare receipt status and intended contract effects with indexed events, application state, and user-visible status. Distinguish provisional chain data, provider lag, and a bug in the application or projection. State what evidence would change the conclusion.
+- In an integration review, examine contract interfaces, expected events, amount encoding, approvals and permissions, provider coverage, and backwards compatibility. Communicate which guarantees users can rely on, who owns reconciliation, and the risk that remains before economic settlement.
 
 ## Senior engineering ownership
 

@@ -1,11 +1,17 @@
 ---
-name: build-data-pipelines
-description: Own the design, delivery, and operation of Airflow, Airbyte, Python ETL, and CDC pipelines for warehouses and data marts, including data contracts and validation.
+name: data-engineering
+description: Analyze, design, review, and operate data systems. Use for Python, SQL, Airflow, Airbyte, CDC, data modeling, quality investigations, warehouses, and marts.
 ---
 
-# Build data pipelines
+# Data engineering
 
 Own the flow from source systems through the warehouse to published marts. Translate what consumers need into table grain, volume, freshness, and retention expectations. Define the source of truth, data ownership and access boundaries. Apply least-privilege connector roles, scoped secrets and retention rules to raw data, warehouse tables, marts and logs.
+
+## Reason about data and metrics
+
+- Explain the grain of each table and the meaning of each measure before evaluating an architecture or report. Check cardinality, join fanout, time zones, nulls and deletes, slowly changing attributes, and metric definition changes. Trace a representative result to its origin using business keys and timestamps.
+- For quality or freshness investigations, establish the last verified watermark. Follow rows and timestamps through source, ingestion, transformation and warehouse layers to identify the first divergence. Distinguish records still in flight from data that was dropped, duplicated, or transformed incorrectly. Quantify which data consumers and decisions are affected.
+- Review existing Python and SQL contracts, partition strategy, lineage, query plans, and ownership before recommending a platform change. Compare simpler ingestion or transformation patterns against freshness, replay, correctness, security, and cost. Present a neutral comparison when the task is consultation or review.
 
 ## Senior engineering ownership
 

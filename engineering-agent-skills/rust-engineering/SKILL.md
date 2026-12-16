@@ -1,13 +1,21 @@
 ---
-name: build-rust-streaming-apis
-description: Build and benchmark low-cost Rust streaming APIs with Axum and Tokio. Handle SSE, NDJSON, backpressure, cancellation, and deployment limits.
+name: rust-engineering
+description: Reason about, review, debug, and optimize Rust systems. Use for ownership, concurrency, async Rust, performance, and low-cost streaming APIs with Axum or Tokio.
 ---
 
-# Build Rust streaming APIs
+# Rust engineering
 
-Own the design, implementation, and operation of a low-cost Rust streaming service. Set the client contract, concurrency target, latency objective, and monthly budget. Choose an async framework that fits the team and deployment. For a new service, consider Axum and Tokio. Bound blocking work and keep it off the async executor.
+Analyze how a Rust program represents state, owns resources, schedules work, and reports errors. Recommend changes that fit the workload, public contract, and team's ability to maintain them.
 
-## Senior engineering ownership
+## Language and runtime judgment
+
+- Map ownership and lifetimes to actual resource lifetime. Borrow when data naturally stays with a caller, move ownership when a task takes responsibility for a resource, and justify shared ownership or synchronization from the access pattern. Evaluate clones and allocations with workload evidence. Use structured errors and explicit invariants at library and service boundaries.
+- For concurrency reviews, follow task lifetime, cancellation, locks, and resource limits. Check shared state across await points, bounded queues, blocking work on async executors, and cleanup when tasks fail. For reviews involving `unsafe` or foreign interfaces, identify the documented safety contract, ownership, and invariants the wrapper must uphold.
+- Profile an optimized build on representative inputs before making a performance recommendation. Separate algorithm cost from allocation, runtime scheduling, I/O, or synchronization. Inspect latency distributions and memory as well as throughput. Explain the impact, the remaining uncertainty, and the operating consequence of the proposed change.
+
+## Streaming services and cost
+
+Set the client contract, concurrency target, latency objective, and monthly budget. Compare the current stack and suitable async options such as Axum on Tokio. Keep blocking work bounded and off the async executor.
 
 - Translate the product target into a capacity budget across the client, proxy, server and upstream, including concurrent streams, per-stream memory, file descriptors, bandwidth and provider limits. Identify which tier saturates first and what clients should observe under overload. Use that decision to justify resource limits and deployment size.
 - Own the client contract across releases. Agree how consumers handle slow streams, cancellations, retries and changed event schemas. Plan a compatible cutover for existing clients and exercise it through a draining server and the production proxy configuration.

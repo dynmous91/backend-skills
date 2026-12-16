@@ -2,13 +2,10 @@
 
 Each skill consists of a named folder containing one self-contained `SKILL.md`. Share the folder or link directly to its Markdown file. The files use the [Agent Skills format](https://agentskills.io/specification) and contain workflow instructions and optional source links.
 
-| Skill | Use it for |
-| --- | --- |
-| [Senior problem solving](senior-problem-solving/SKILL.md) | Computer science, data analysis, and business decisions |
-| [Build Web3 backends](build-web3-backends/SKILL.md) | Transaction safety, RPC integration, reconciliation, and finality |
-| [Build data pipelines](build-data-pipelines/SKILL.md) | Airflow, Airbyte, Python ETL, CDC, warehouse transformations, and data marts |
-| [AI engineering](ai-engineering/SKILL.md) | Model selection, LLM workflows, data quality, evaluation, and production operation |
-| [Build Rust streaming APIs](build-rust-streaming-apis/SKILL.md) | Streaming protocols, backpressure, benchmarking, and infrastructure cost |
+- For reasoning across disciplines, use [senior problem solving](senior-problem-solving/SKILL.md).
+- For requirements and architecture, use [systems analysis and design](systems-analysis-design/SKILL.md). For bugs or unexplained behavior, use [debugging and investigation](debugging-investigation/SKILL.md).
+- For domain expertise, use [AI engineering](ai-engineering/SKILL.md), [data engineering](data-engineering/SKILL.md), [backend engineering](backend-engineering/SKILL.md), [Rust engineering](rust-engineering/SKILL.md), [Web3 engineering](web3-engineering/SKILL.md), [defensive cybersecurity](defensive-cybersecurity/SKILL.md), or [DevOps and reliability](devops-reliability/SKILL.md).
+- For stakeholder discussions, explanations, and presentations, use [technical communication](technical-communication/SKILL.md).
 
 ## Use in a project or another agent
 

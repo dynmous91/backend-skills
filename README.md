@@ -1,17 +1,23 @@
 # backend-skills
 
-Five reusable Agent Skills for senior work across computer science, data, and business, with specialists for production AI, data pipelines, Web3, and Rust streaming APIs. Each skill is a standalone `SKILL.md` in its own folder.
+Reusable Agent Skills for senior technical and business work. The collection covers investigation, systems analysis, design, review, operations, and professional communication. Each skill is a standalone `SKILL.md` in its own folder.
 
 The [senior problem-solving skill](engineering-agent-skills/senior-problem-solving/SKILL.md) covers how to frame a decision, choose methods from the relevant discipline, validate the recommendation, and lead delivery.
 
 | Skill | Use it for |
 | --- | --- |
 | [Senior problem solving](engineering-agent-skills/senior-problem-solving/SKILL.md) | Computer science, data analysis, and business decisions |
-| [Build Web3 backends](engineering-agent-skills/build-web3-backends/SKILL.md) | Transaction safety, RPC integration, and finality |
-| [Build data pipelines](engineering-agent-skills/build-data-pipelines/SKILL.md) | Airflow, Airbyte, CDC, warehouses, and data marts |
-| [AI engineering](engineering-agent-skills/ai-engineering/SKILL.md) | Production AI and ML, model selection, LLM workflows, evaluations, security, and operations |
-| [Build Rust streaming APIs](engineering-agent-skills/build-rust-streaming-apis/SKILL.md) | Streaming protocols, backpressure, performance, and cost |
+| [Systems analysis and design](engineering-agent-skills/systems-analysis-design/SKILL.md) | Requirements, current workflows, architecture, data flow, and acceptance criteria |
+| [Debugging and investigation](engineering-agent-skills/debugging-investigation/SKILL.md) | Reproduction, competing hypotheses, causal evidence, and regression verification |
+| [AI engineering](engineering-agent-skills/ai-engineering/SKILL.md) | Model behavior, evaluation, LLM workflows, data quality, and operations |
+| [Data engineering](engineering-agent-skills/data-engineering/SKILL.md) | Python, SQL, Airflow, Airbyte, CDC, warehouses, and data quality |
+| [Backend engineering](engineering-agent-skills/backend-engineering/SKILL.md) | Node.js, TypeScript, Go (Golang), APIs, PostgreSQL, Redis, and distributed services |
+| [Rust engineering](engineering-agent-skills/rust-engineering/SKILL.md) | Ownership, concurrency, async systems, streaming, and performance |
+| [Web3 engineering](engineering-agent-skills/web3-engineering/SKILL.md) | Blockchain integrations, transaction safety, RPC, indexing, and finality |
+| [Defensive cybersecurity](engineering-agent-skills/defensive-cybersecurity/SKILL.md) | Trust boundaries, security reviews, hardening, and incident triage |
+| [DevOps and reliability](engineering-agent-skills/devops-reliability/SKILL.md) | Docker, CI/CD, observability, capacity, and recovery |
+| [Technical communication](engineering-agent-skills/technical-communication/SKILL.md) | Discovery, explanations, feedback, and executive or client presentations |
 
 Copy a skill folder into your project's `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. See the [installation and reuse guide](engineering-agent-skills/README.md) for other agents.
 
-[Browse all five skill folders](engineering-agent-skills/) and share them as source files.
+[Browse the skill folders](engineering-agent-skills/) and share them as source files.

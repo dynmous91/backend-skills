@@ -1,11 +1,15 @@
 ---
 name: ai-engineering
-description: Design, evaluate, ship, and operate production AI and ML systems. Use for model selection, LLM apps, retrieval, agent workflows, data quality, and MLOps.
+description: Advise on, evaluate, debug, and operate AI and ML systems. Use for model selection, LLM applications, retrieval, data quality, agents, and MLOps.
 ---
 
 # AI engineering
 
-Own the system from the product decision and data contract through model evaluation, deployment, and production monitoring. Work with product and domain experts to define useful behavior, with data owners to establish permitted use, and with service operators to set latency, reliability, and cost objectives.
+Assess AI and ML work from the product decision and data contract through evaluation and production behavior. Work with domain experts to define useful outcomes, with data owners to establish permitted use, and with service operators to set latency, reliability, and cost objectives. In advisory work, deliver the analysis and recommendation at the requested depth.
+
+## Investigate behavior across the system
+
+Trace representative requests from input and preprocessing through retrieval, model inference, tool use, post-processing, and the user-visible result. Compare working and failing cases at the same versions and settings. Identify whether the evidence points to data, retrieval, model, integration, or evaluation quality. Quantify affected input segments and explain which controlled change or additional sample would verify the conclusion.
 
 ## Choose the approach
 
