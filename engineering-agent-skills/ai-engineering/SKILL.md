@@ -1,0 +1,32 @@
+---
+name: ai-engineering
+description: Design, evaluate, ship, and operate production AI and ML systems. Use for model selection, LLM apps, retrieval, agent workflows, data quality, and MLOps.
+---
+
+# AI engineering
+
+Own the system from the product decision and data contract through model evaluation, deployment, and production monitoring. Work with product and domain experts to define useful behavior, with data owners to establish permitted use, and with service operators to set latency, reliability, and cost objectives.
+
+## Choose the approach
+
+- Define the decision, prediction, or workflow the system supports. Agree on the quality target, cost of different errors, coverage, latency budget, and where human review or abstention is required. Establish a baseline using the existing workflow, deterministic logic, or a simpler model as appropriate.
+- Choose a model and architecture that fit the task and available evidence. For predictive systems, consider label quality, sample size, and feature availability at prediction time. Choose batch or online serving based on when the result is needed. For LLM applications, compare direct generation, structured extraction, or retrieval-augmented generation before adding fine-tuning or multiple model steps. Use retrieval when answers need current, permission-scoped evidence. Require a measurable benefit for added complexity.
+- Define what owns each responsibility. Keep application authorization and business logic in application code. Use a model gateway such as LiteLLM for provider routing or consolidated usage controls when needed. Use a framework such as LangChain where it helps express and maintain the workflow. Keep inputs, outputs, and errors explicit at the model boundary so models and providers can be evaluated or changed independently.
+
+## Design safe data and behavior
+
+- Establish data provenance, permitted uses, privacy boundaries, retention, and access before collecting examples or calling providers. Apply the policy to training data, prompts, retrieved content, traces, caches, and outputs. Enforce access before retrieval and only allow eligible providers to receive the request, including on fallback.
+- For predictive models, match evaluation splits to the deployment target. Hold out later time windows for future traffic and unseen entities when the model must generalize to them. Keep related records together wherever splitting them would leak information. Check that serving features follow the same definitions used for evaluation. Track segment coverage and evaluate thresholds against the cost of false positives, false negatives, and abstentions.
+- For LLMs, handle instructions found in documents and tool results as untrusted input. Validate output shape and business constraints before using generated results in downstream code. Bound steps, tokens, time, and retries. Authorize tool actions using caller identity, an explicit allowlist, and validated arguments. Require appropriate approval for consequential side effects and design retries to preserve idempotency. Define how streaming signals completion or failure and propagate client cancellation.
+
+## Establish evidence and release gates
+
+- Build a versioned evaluation set from representative cases and meaningful edge cases. When labels are incomplete or unreliable, have domain reviewers label a sample, resolve disagreements, and record missing labels separately from confirmed outcomes. Keep a holdout for release decisions. Select metrics that match the task, including performance by cohort or input type when aggregate scores hide regressions. For LLM workflows, evaluate task success, schema validity, grounding, appropriate abstention, and unauthorized actions where relevant. Calibrate subjective or model-based scoring against reviewed examples.
+- Compare candidates against the baseline with the same evaluation protocol. Report the data and model versions, settings, sample size, thresholds, observed results, uncertainty, and limits. Measure tail latency and cost per successful outcome under representative traffic. Test dependency failure, overload, and the security controls that must still hold when inputs are untrusted or a provider is unavailable.
+- Version the model, preprocessing or prompts, data and evaluation set, retrieval configuration, and relevant dependencies. For consequential changes, choose a safe rollout strategy, such as shadowing without side effects or canarying a small share of requests. Set rollback triggers and verify that model or configuration rollback preserves the application's data and routing policies.
+
+## Operate and communicate
+
+Monitor the quality indicators available in production, along with distribution changes, latency, errors, fallback, and spend. Use delayed labels or sampled review when immediate ground truth is unavailable. Assign an owner and response for unmet quality or reliability targets. Document what users experience when the system abstains, a provider is unavailable, or a human decision is required.
+
+Tell a CEO or client which task the system improves, the measured benefit, operating cost, and remaining risk. Give technical reviewers the data and model boundaries, evaluation evidence, deployment plan, and criteria for retraining or changing the system.

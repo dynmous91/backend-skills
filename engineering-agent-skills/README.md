@@ -4,10 +4,10 @@ Each skill consists of a named folder containing one self-contained `SKILL.md`. 
 
 | Skill | Use it for |
 | --- | --- |
-| [Senior backend and DevOps practice](solve-backend-systems/SKILL.md) | Domain expertise, technical ownership, architecture, delivery, and stakeholder communication |
+| [Senior problem solving](senior-problem-solving/SKILL.md) | Computer science, data analysis, and business decisions |
 | [Build Web3 backends](build-web3-backends/SKILL.md) | Transaction safety, RPC integration, reconciliation, and finality |
 | [Build data pipelines](build-data-pipelines/SKILL.md) | Airflow, Airbyte, Python ETL, CDC, warehouse transformations, and data marts |
-| [Integrate homelab AI](integrate-homelab-ai/SKILL.md) | LiteLLM, LangChain, model routing, privacy, and evaluation |
+| [AI engineering](ai-engineering/SKILL.md) | Model selection, LLM workflows, data quality, evaluation, and production operation |
 | [Build Rust streaming APIs](build-rust-streaming-apis/SKILL.md) | Streaming protocols, backpressure, benchmarking, and infrastructure cost |
 
 ## Use in a project or another agent
