@@ -13,6 +13,15 @@ Analyze how a Rust program represents state, owns resources, schedules work, and
 - For concurrency reviews, follow task lifetime, cancellation, locks, and resource limits. Check shared state across await points, bounded queues, blocking work on async executors, and cleanup when tasks fail. For reviews involving `unsafe` or foreign interfaces, identify the documented safety contract, ownership, and invariants the wrapper must uphold.
 - Profile an optimized build on representative inputs before making a performance recommendation. Separate algorithm cost from allocation, runtime scheduling, I/O, or synchronization. Inspect latency distributions and memory as well as throughput. Explain the impact, the remaining uncertainty, and the operating consequence of the proposed change.
 
+## Common concepts and choices
+
+- **Borrowing, ownership, and sharing.** Borrow during a bounded call when the caller retains the resource. Move ownership when a separate task becomes responsible for releasing it. Use shared ownership for genuinely shared lifetimes, with synchronization where mutable state demands it. Compare the simpler ownership model and measured clone cost before adding indirection.
+- **Shared state versus work handoff.** A lock can suit short operations over a small shared invariant. A single owner with a bounded channel can serialize access and make work admission visible. Data partitioned by key can reduce contention if work is independent. Compare contention, queue depth, ordering, and shutdown behavior. [The Rust Book on shared state](https://doc.rust-lang.org/book/ch16-03-shared-state.html) · [The Rust Book on message passing](https://doc.rust-lang.org/book/ch16-02-message-passing.html)
+- **Concurrency versus parallelism.** Async tasks suit many concurrent I/O waits. Synchronous code can simplify small or serial workflows. CPU-bound and blocking work need separately bounded capacity when mixed with an async runtime. Choose by profiling CPU use, time spent waiting, and latency under load.
+- **Overload and backpressure.** Waiting propagates pressure upstream, rejection protects scarce capacity, and coalescing can be appropriate for interests that only need the newest value. Choose according to delivery guarantees and user-visible behavior. Check memory as well as the number of queued items.
+
+**Research when needed.** Check the Rust Book, standard library, crate docs, and changelogs for the toolchain and dependency versions in use. For uncertain ownership, cancellation, or performance behavior, validate a small example or benchmark in a representative build and cite the result and relevant documentation.
+
 ## Streaming services and cost
 
 Set the client contract, concurrency target, latency objective, and monthly budget. Compare the current stack and suitable async options such as Axum on Tokio. Keep blocking work bounded and off the async executor.

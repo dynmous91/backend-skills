@@ -20,3 +20,12 @@ Understand what the audience needs to decide, understand, or do. Identify prior 
 - **Engineers and operators** — Contract, reproduction or verification steps, relevant observability, rollout or recovery, and ownership.
 
 For a written decision, capture the agreement, rationale, owner, and next checkpoint. For investigative updates, communicate impact, current status, evidence, mitigation, and timing of the next update. For presentations, lead with the takeaway and use supporting details to answer the audience's likely questions.
+
+## Common concepts and choices
+
+- **Discovery interviews and process walkthroughs.** An interview reveals a stakeholder's goals, constraints, and vocabulary. A walkthrough shows how work moves through tools and people. A facilitated workshop helps resolve competing interpretations. Select the format based on which uncertainty matters and include people who handle exceptions.
+- **Decision brief versus technical record.** A short brief helps a sponsor choose among options and understand value or risk. An architecture decision record preserves a technical choice, its context, and consequences for the team. A walkthrough or presentation suits decisions that need discussion. Capture any resulting agreement in a form people can find later. [Architecture decision records](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html)
+- **Examples, diagrams, and data.** Use a concrete example to explain behavior, a diagram to explain relationships or flow, and a table to compare criteria or quantify impact. Match detail to audience knowledge and separate what the evidence supports from your interpretation. [GOV.UK guidance on sharing findings](https://www.gov.uk/service-manual/user-research/sharing-user-research-findings)
+- **Channels and feedback.** Use a synchronous discussion for ambiguity or sensitive tradeoffs. Use an async note for review time, accountability, and future reference. In feedback, describe the observed behavior, its impact, and the next action. Confirm that the recipient understood the decision and ownership.
+
+**Research when needed.** Verify unfamiliar domain facts in primary sources and use the audience's approved terminology where available. For new reporting or facilitation formats, consult established guidance and adapt it to the audience and decision. Cite substantive evidence and disclose uncertainty in plain language.

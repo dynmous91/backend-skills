@@ -13,6 +13,15 @@ Own the transaction and integration architecture for decentralized applications.
 - For discrepancies, align observations by chain, block height and hash. Compare receipt status and intended contract effects with indexed events, application state, and user-visible status. Distinguish provisional chain data, provider lag, and a bug in the application or projection. State what evidence would change the conclusion.
 - In an integration review, examine contract interfaces, expected events, amount encoding, approvals and permissions, provider coverage, and backwards compatibility. Communicate which guarantees users can rely on, who owns reconciliation, and the risk that remains before economic settlement.
 
+## Common concepts and choices
+
+- **Freshness versus finality.** A recent block is useful for responsive status displays, while settlement or irreversible fulfillment needs the chain's appropriate finality policy. Pin reads that must agree to the same block context. Choose the policy using exposure, user latency, chain rules, and any separate layer-two settlement dependency. [Ethereum JSON-RPC block parameters](https://ethereum.org/developers/docs/apis/json-rpc/#the-block-parameter)
+- **Direct reads versus indexed projections.** Direct RPC reads suit low-volume state lookups and independent verification. An indexer suits history, joins, and high-volume queries, with checkpointing and canonical-chain reconciliation overhead. Hybrid designs can serve from an index and verify consequential decisions against a trusted chain view.
+- **Signing and custody.** Compare user-managed signing, a scoped custody service, and multi-party approval where appropriate. Choose according to who can authorize movement, what can be recovered, limits on automation, separation of duties, and the risk borne by users and operators.
+- **On-chain versus off-chain state.** Put shared commitments that require independent verification on-chain when its latency, privacy, and fees fit. Keep private data and application workflow off-chain when the product needs stronger access control or rapid updates. Describe which record governs each decision and how disagreements are reconciled.
+
+**Research when needed.** Verify unfamiliar chain behavior against protocol specifications, network and provider docs, and the deployed contract's verified interface and version. Check finality and provider capabilities for the actual network. Use read-only checks or an authorized test network for unresolved behavior, and cite the sources behind the risk decision.
+
 ## Senior engineering ownership
 
 - Agree with product, security and operations on the maximum value at risk, trusted custody boundary, finality policy, and who can pause and resume writes. Treat a change to those guarantees as a product and risk decision. Make unresolved risk and its owner visible before rollout.

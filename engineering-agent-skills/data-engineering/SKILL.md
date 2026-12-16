@@ -13,6 +13,15 @@ Own the flow from source systems through the warehouse to published marts. Trans
 - For quality or freshness investigations, establish the last verified watermark. Follow rows and timestamps through source, ingestion, transformation and warehouse layers to identify the first divergence. Distinguish records still in flight from data that was dropped, duplicated, or transformed incorrectly. Quantify which data consumers and decisions are affected.
 - Review existing Python and SQL contracts, partition strategy, lineage, query plans, and ownership before recommending a platform change. Compare simpler ingestion or transformation patterns against freshness, replay, correctness, security, and cost. Present a neutral comparison when the task is consultation or review.
 
+## Common concepts and choices
+
+- **Grain and dimensional modeling.** In a star schema, facts capture measurements at a stated grain and dimensions provide descriptive context for analysis. A normalized core suits reusable relationships and consistent definitions across consumers. A denormalized mart can simplify common reads at the cost of duplication. Choose with representative reporting queries and explicit measures.
+- **Current versus historical attributes.** A Type 1 slowly changing dimension overwrites an attribute when only its current value matters. Type 2 stores effective-dated versions when analysis needs the attribute as it was at the time of an event. For Type 2, define effective times, stable keys, correction rules, and how facts join to the appropriate version. [Microsoft dimensional modeling guidance](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema)
+- **Batch versus continuous processing.** Scheduled batches suit work with predictable freshness windows and simpler replay. Micro-batches narrow that window while retaining bounded work. Continuously processed events suit decisions that need lower latency and can justify state, monitoring, and recovery costs. Evaluate end-to-end freshness at the consumer, since CDC ingestion can feed either model.
+- **Quality gates and reconciliation.** Uniqueness, schema, and completeness checks catch structural problems. Compare counts, business totals, and keys at a common watermark to validate correspondence with the source. Quarantine isolated bad data when the consumer contract permits it. Hold publication when a broken invariant would make business results misleading.
+
+**Research when needed.** Verify unfamiliar patterns and version-specific guarantees in Airflow, Airbyte, source, and warehouse docs. Check connector release notes for checkpoints, deletes, and schema evolution. Use a small replay or representative query to test unresolved behavior and cite the documentation that supports the decision.
+
 ## Senior engineering ownership
 
 - Agree with producers and consumers on the data contract, including how security, schema changes, late data, and deletes affect a business metric. Decide who can approve a breaking change and who owns reconciliation. Make the last verified data window and the status of affected marts visible to consumers.

@@ -24,6 +24,15 @@ Combine methods when a decision spans domains. Connect technical or analytical r
 
 For systems analysis and design, establish the current workflow and its requirements before comparing candidate designs. Show how component responsibilities, interfaces, data, and state support the business rules and acceptance criteria.
 
+## Common concepts and choices
+
+- **Correctness and complexity.** Use an invariant or proof for a guarantee that must hold for every supported input. Use edge-case tests for concrete behavior and benchmarks to check resource use on realistic workloads. Compare data structures by the operations performed, input distribution, memory budget, and worst-case behavior where it matters.
+- **Measurement and causality.** Use descriptive analysis to establish what changed and for whom. Use randomized assignment where feasible to estimate an intervention's effect. Where assignment is constrained, use comparable cohorts or a staged pilot and state the assumptions and limitations. Blocking can help control known sources of variation. [NIST Engineering Statistics Handbook](https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm)
+- **Decision criteria and sensitivity.** Screen choices against hard requirements first. Compare feasible options on shared criteria, including the status quo and a reversible experiment when relevant. When a score or forecast depends on uncertain weights, prices, demand, or delivery dates, show which plausible changes would reverse the recommendation.
+- **Business value and adoption.** Compare automation, workflow changes, and continued manual handling using net time or cost per completed outcome, startup cost, exceptions, adoption effort, and ongoing ownership. Use a small pilot when uptake or real-world benefits are uncertain. Agree on the success measure and the decision that follows from it.
+
+**Research when needed.** If the method or relevant concept falls outside this skill, identify the missing fact or assumption and search for the underlying concept alongside the domain constraints. Prefer standards, textbooks, original research, or reliable operational reports. Check whether their assumptions and scale match the assignment, cite what changed the decision, and state any unresolved uncertainty or verification gap.
+
 ## Match the work to the requested outcome
 
 - **Explain** — Start from what the audience needs to understand. Define the concepts, walk through the mechanism or decision, and elaborate where the reader needs technical depth.

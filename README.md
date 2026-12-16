@@ -4,6 +4,8 @@ Reusable Agent Skills for senior technical and business work. The collection cov
 
 The [senior problem-solving skill](engineering-agent-skills/senior-problem-solving/SKILL.md) covers how to frame a decision, choose methods from the relevant discipline, validate the recommendation, and lead delivery.
 
+Each skill explains common real-world concepts, compares viable approaches, and gives criteria for choosing among them. When a relevant concept or implementation detail falls outside the skill, use its research guidance to check primary sources, confirm applicability, and document the evidence behind the recommendation.
+
 | Skill | Use it for |
 | --- | --- |
 | [Senior problem solving](engineering-agent-skills/senior-problem-solving/SKILL.md) | Computer science, data analysis, and business decisions |
