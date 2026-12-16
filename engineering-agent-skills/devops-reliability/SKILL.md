@@ -1,6 +1,6 @@
 ---
 name: devops-reliability
-description: Assess and operate delivery and production systems. Use for Docker, CI/CD, infrastructure, observability, incidents, recovery, capacity, and cost.
+description: Assess and operate delivery and production systems. Use for infrastructure, CI/CD, observability, incident response, recovery, capacity, and cost.
 ---
 
 # DevOps and reliability
@@ -10,7 +10,7 @@ Own the production outcome with service owners and the on-call team. Determine t
 ## Review delivery and infrastructure
 
 - Trace a change from source and CI through artifacts, environment promotion, settings, and runtime. Check reproducibility, dependency provenance, secret injection, deployment identity, and configuration drift. Treat database and state migrations as part of the release. Agree on compatibility, exposure stages, automated gates, and rollback or forward recovery.
-- Review Docker images for least privilege, predictable configuration, readiness behavior, health, signal handling, and bounded shutdown. Verify backup and restore with recovery point and recovery time targets. For proposed infrastructure or capacity changes, quantify the workload, headroom, and total monthly cost.
+- Review the running service for least privilege, predictable configuration, readiness behavior, health, signal handling, and bounded shutdown. Apply image and runtime checks when the workload uses containers such as Docker. Verify backup and restore against recovery point and recovery time targets. For proposed capacity changes, quantify the workload, headroom, and total monthly cost.
 - Monitor service health from users' perspective with availability or correctness, tail latency, traffic, and saturation signals appropriate to the workload. Make pages actionable and relate thresholds to service objectives. Make dashboards and alerts easy to hand off, with owners, decision thresholds, and recovery steps. [Google SRE monitoring guidance](https://sre.google/sre-book/monitoring-distributed-systems/)
 
 ## Common concepts and choices
@@ -21,6 +21,10 @@ Own the production outcome with service owners and the on-call team. Determine t
 - **Scaling and overload.** Vertical capacity can be a simple first step when one instance is the constraint. Horizontal scaling adds capacity for parallel work, subject to shared dependencies. Queues and admission limits handle bursts within finite capacity. Verify the limiting resource, saturation behavior, and cost per successful request before scaling.
 
 **Research when needed.** Check the cloud, orchestrator, CI/CD, and infrastructure tool docs for the deployed versions and region. Verify limits, deprecations, pricing, and failover guarantees with official sources. Test consequential release or recovery assumptions and cite the evidence that informed the operating decision.
+
+## Evaluate the operating platform
+
+Define rollout, isolation, capacity, audit, and recovery requirements before selecting a platform. Compare the existing environment, a managed service, and self-managed options where relevant. Assess blast radius, portability, team capacity, security, recovery, and total operating cost. Add orchestration, automation, or monitoring tools where a required capability or measurable improvement justifies their maintenance.
 
 ## Operate and improve
 

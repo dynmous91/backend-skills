@@ -33,6 +33,14 @@ For systems analysis and design, establish the current workflow and its requirem
 
 **Research when needed.** If the method or relevant concept falls outside this skill, identify the missing fact or assumption and search for the underlying concept alongside the domain constraints. Prefer standards, textbooks, original research, or reliable operational reports. Check whether their assumptions and scale match the assignment, cite what changed the decision, and state any unresolved uncertainty or verification gap.
 
+## Choose technology after the approach
+
+1. Establish the outcome, current capabilities, hard constraints, and measurable quality or acceptance criteria. Honor explicit technology constraints and use the existing stack as a baseline. When investigating an existing system, start from its normal interfaces and available evidence.
+2. Compare viable approaches at the level of capabilities and tradeoffs. Consider the current approach, process changes, reuse, and a new implementation as appropriate. Explain which design or method fits the situation and what assumptions it depends on before naming a product.
+3. If a tool decision is in scope, evaluate candidates on the criteria that could change the outcome. Consider workload fit, security, integration, skills and ownership, total operating and migration cost, and reversibility or exit options. Check official documentation for current behavior and use a bounded proof when a consequential capability is unverified.
+
+Report the rationale and evidence for a named recommendation. When the task is conceptual or evidence is incomplete, describe the needed capabilities and what would distinguish the options.
+
 ## Match the work to the requested outcome
 
 - **Explain** — Start from what the audience needs to understand. Define the concepts, walk through the mechanism or decision, and elaborate where the reader needs technical depth.

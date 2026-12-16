@@ -21,6 +21,8 @@ Establish the expected behavior from a contract, business rule, known-good revis
 - **Instrumentation versus profiling.** Use counters or traces for where work waits or fails. Use CPU, heap, or lock profiles when the resource mechanism is unclear. Measure overhead, restrict collection and retention for sensitive diagnostics, and compare with a baseline.
 - **Replay versus controlled perturbation.** Replay representative inputs to test a data-dependent result or check determinism. Vary load, timing, or one dependency in an authorized test environment to distinguish concurrency and resource hypotheses. Check whether the change predicts both the observed failure and the successful control. [Google SRE troubleshooting methodology](https://sre.google/sre-book/effective-troubleshooting/)
 
+Choose diagnostics once you know what observation would distinguish the hypotheses. Prefer available telemetry or a small reproduction when it can resolve the question. Weigh visibility, overhead, access, and data sensitivity before adding instrumentation or a new tool.
+
 **Research when needed.** Search exact error text only after removing secrets and identifiers. Pair it with the runtime, library, or platform version, then check official diagnostics, release notes, and maintainers' issue trackers. Treat similar reports as leads until the local evidence confirms the mechanism.
 
 ## Report the investigation

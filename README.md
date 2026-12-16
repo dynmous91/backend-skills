@@ -6,6 +6,8 @@ The [senior problem-solving skill](engineering-agent-skills/senior-problem-solvi
 
 Each skill explains common real-world concepts, compares viable approaches, and gives criteria for choosing among them. When a relevant concept or implementation detail falls outside the skill, use its research guidance to check primary sources, confirm applicability, and document the evidence behind the recommendation.
 
+Start with the problem, existing context, and requirements. Compare approaches and the capabilities they need before evaluating specific tools. Named technologies illustrate candidates or existing stacks. When a tool choice is in scope, weigh evidence, compatibility, operational ownership, cost, and migration tradeoffs.
+
 | Skill | Use it for |
 | --- | --- |
 | [Senior problem solving](engineering-agent-skills/senior-problem-solving/SKILL.md) | Computer science, data analysis, and business decisions |

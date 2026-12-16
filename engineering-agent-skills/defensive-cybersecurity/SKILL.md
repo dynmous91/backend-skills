@@ -20,6 +20,8 @@ Protect the confidentiality, integrity, and availability of the system within th
 - **Layers of defense.** Prefer a preventive control at the boundary where the decision can be enforced. Add detection for residual risk and recovery controls for consequential failures. Compare remediation, compensating controls, and restriction or isolation using exposure, impact, operational effect, and the time needed for a permanent fix. [NIST Cybersecurity Framework 2.0](https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20)
 - **Security evidence.** Use design review to check trust boundaries, code and configuration review to verify enforcement, and synthetic allow/deny cases to confirm expected behavior. Choose evidence that demonstrates the control at the relevant boundary and record what each check covers.
 
+Define the required control and evidence before selecting security tooling. Compare built-in controls, safer configuration or code changes, and dedicated products against coverage, data access, alert quality, integration, and who can act on findings. Check whether the proposed tool would actually demonstrate or enforce the control in the authorized environment.
+
 **Research when needed.** Check standards, vendor security advisories, and official remediation guidance for the specific control, product, and deployed version. Verify exposure using authorized inventory, configuration and safe control checks. Cite the advisory or requirement, identify remaining uncertainty, and focus findings on defenses and remediation.
 
 ## Handle potentially active incidents

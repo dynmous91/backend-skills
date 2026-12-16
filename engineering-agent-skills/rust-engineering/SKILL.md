@@ -1,6 +1,6 @@
 ---
 name: rust-engineering
-description: Reason about, review, debug, and optimize Rust systems. Use for ownership, concurrency, async Rust, performance, and low-cost streaming APIs with Axum or Tokio.
+description: Reason about, review, debug, and optimize Rust systems. Use for ownership, concurrency, async Rust, performance, and low-cost streaming APIs.
 ---
 
 # Rust engineering
@@ -24,7 +24,7 @@ Analyze how a Rust program represents state, owns resources, schedules work, and
 
 ## Streaming services and cost
 
-Set the client contract, concurrency target, latency objective, and monthly budget. Compare the current stack and suitable async options such as Axum on Tokio. Keep blocking work bounded and off the async executor.
+Set the client contract, concurrency target, latency objective, and monthly budget. Decide the protocol, concurrency model, and overload behavior before selecting a runtime or framework. Keep blocking work bounded and off the async executor when the design uses one.
 
 - Translate the product target into a capacity budget across the client, proxy, server and upstream, including concurrent streams, per-stream memory, file descriptors, bandwidth and provider limits. Identify which tier saturates first and what clients should observe under overload. Use that decision to justify resource limits and deployment size.
 - Own the client contract across releases. Agree how consumers handle slow streams, cancellations, retries and changed event schemas. Plan a compatible cutover for existing clients and exercise it through a draining server and the production proxy configuration.
@@ -42,3 +42,5 @@ Set the client contract, concurrency target, latency objective, and monthly budg
 Test fast, slow, and disconnected clients at representative concurrency. Measure time to first byte or event, p95 completion latency, active streams, memory, CPU, queue depth, and timeout or cancellation rates. Verify from telemetry that a disconnect releases upstream work, permits and buffers within a measured bound. Report the load generator, machine size, image revision, duration, and saturation point.
 
 Compare a small instance and any plausible alternatives using compute, egress, storage and upstream request costs. Start with the simplest deployment whose measured capacity and failure recovery meet the requirement, and state the trigger for scaling. Explain the recommended instance and monthly cost assumptions, the user-visible latency, and the limit at which additional capacity is needed.
+
+When library selection is in scope, compare the existing stack and candidates such as Axum on Tokio against the chosen protocol, runtime compatibility, deployability, maintenance, and measured resource use.

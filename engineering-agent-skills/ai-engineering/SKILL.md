@@ -15,7 +15,7 @@ Trace representative requests from input and preprocessing through retrieval, mo
 
 - Define the decision, prediction, or workflow the system supports. Agree on the quality target, cost of different errors, coverage, latency budget, and where human review or abstention is required. Establish a baseline using the existing workflow, deterministic logic, or a simpler model as appropriate.
 - Choose a model and architecture that fit the task and available evidence. For predictive systems, consider label quality, sample size, and feature availability at prediction time. Choose batch or online serving based on when the result is needed. For LLM applications, compare direct generation, structured extraction, or retrieval-augmented generation before adding fine-tuning or multiple model steps. Use retrieval when answers need current, permission-scoped evidence. Require a measurable benefit for added complexity.
-- Define what owns each responsibility. Keep application authorization and business logic in application code. Use a model gateway such as LiteLLM for provider routing or consolidated usage controls when needed. Use a framework such as LangChain where it helps express and maintain the workflow. Keep inputs, outputs, and errors explicit at the model boundary so models and providers can be evaluated or changed independently.
+- Define the responsibilities of the application, inference, and workflow before choosing infrastructure. Keep authorization and business logic in application code. Keep inputs, outputs, and errors explicit at the model boundary so models and providers can be evaluated or changed independently.
 
 ## Common concepts and choices
 
@@ -25,6 +25,10 @@ Trace representative requests from input and preprocessing through retrieval, mo
 - **Serving and release.** Batch serving trades immediate results for scheduling and throughput. Online serving meets interactive contracts but needs sustained latency and availability. Use offline evaluation for model quality, shadowing without side effects for realistic traffic behavior, and a controlled canary for user impact when risk permits. [Google Cloud MLOps guidance](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning/)
 
 **Research when needed.** Check versioned model cards, provider and library docs, original papers, and relevant benchmarks when a technique, model capability, or data policy is uncertain. Verify that licensing, permissions, and deployment constraints fit the workload. Compare options on representative evaluation data before relying on published scores, and cite the evidence that affected the recommendation.
+
+## Evaluate tools against the AI design
+
+Choose model and workflow candidates after defining the quality target, evaluation set, data boundaries, and serving constraints. Compare direct integration with provider SDKs, an existing platform, a gateway, or a workflow framework only where the design needs those capabilities. LiteLLM is a gateway candidate when provider routing or shared usage controls matter. LangChain is a workflow candidate when its abstractions simplify the required orchestration. Evaluate access and residency controls, model capabilities, observability, latency, cost per accepted outcome, and how easily the team can replace the model or framework.
 
 ## Design safe data and behavior
 

@@ -11,7 +11,7 @@ Reason from API contracts, data integrity, workload, and operating constraints. 
 
 - Review where state is authoritative, what must be atomic, and how callers see errors or uncertainty. Define authentication and object or tenant authorization at the correct boundary. Evaluate deadlines, retries, duplicate requests, and asynchronous delivery across the full path. Preserve compatibility with existing clients and records.
 - Compare modular services and microservices based on team ownership, isolation, traffic, deployability, consistency, and the cost of operating more boundaries. Recommend a split when those benefits justify network and coordination overhead. Document failure behavior at each new dependency.
-- Review PostgreSQL constraints, transactions, isolation, indexes, plans, lock waits, pool limits across replicas, and migration impact. Use PostgreSQL or the existing durable store for authoritative business state. For Redis, state expiry, eviction, invalidation, and what happens when the cache or limiter is unavailable. Separate database time from waiting in application queues or connection pools.
+- Identify the authority for durable business state and the consistency and access patterns it must support. For relational stores, review constraints, transactions, isolation, indexes, query plans, lock waits, and connection budgets across replicas. If a cache or limiter is needed, define expiry, eviction, invalidation, and behavior when it is unavailable. Separate database time from waiting in application queues or connection pools.
 
 ## Common concepts and choices
 
@@ -22,7 +22,11 @@ Reason from API contracts, data integrity, workload, and operating constraints. 
 
 **Research when needed.** For unfamiliar service patterns, framework APIs, or runtime and database semantics, search the official docs, protocol standards, and release notes for the deployed versions. Evaluate the pattern against the actual workload, compatibility, and failure model. Verify consequential assumptions with a contract test, plan, profile, or benchmark and cite the sources that informed the choice.
 
-## Language and runtime judgment
+## Evaluate the stack
+
+Set the API contract, transaction and persistence guarantees, concurrency model, and latency goals first. Compare the existing stack with feasible alternatives using ecosystem fit, team maintenance, migration effort, measured workload behavior, and operating cost. PostgreSQL is a relational candidate when the contract benefits from its query and transaction capabilities. Redis is a candidate when a cache or coordination layer has justified semantics and failure handling. Assess Node.js/TypeScript, Go, and other runtimes against the service's requirements when language selection is in scope.
+
+## Investigate the runtime in use
 
 - **Node.js and TypeScript** — Check runtime validation for external inputs, error propagation across promises, cancellation, and bounded concurrency. Distinguish blocked event-loop time from I/O, worker pool, connection pool, or dependency delay. Use profiling evidence before recommending workers, queues, or a runtime change. [Node.js diagnostics](https://nodejs.org/learn/diagnostics/poor-performance)
 - **Go** — Follow context deadlines and cancellation across service and database calls. Inspect goroutine lifetime, ownership of channels and shared state, and whether work can outlive its caller. Use race detection and profiles on representative paths when relevant. Treat test coverage as part of interpreting a clean race detector result. [Go race detector](https://go.dev/doc/articles/race_detector)

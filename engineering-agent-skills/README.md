@@ -2,6 +2,8 @@
 
 Each skill consists of a named folder containing one self-contained `SKILL.md`. Share the folder or link directly to its Markdown file. The files use the [Agent Skills format](https://agentskills.io/specification) and contain workflow instructions and optional source links.
 
+Apply the concepts and decision criteria to the problem first. Evaluate named tools as candidates when the task calls for a technology decision or the existing environment already uses them.
+
 - For reasoning across disciplines, use [senior problem solving](senior-problem-solving/SKILL.md).
 - For requirements and architecture, use [systems analysis and design](systems-analysis-design/SKILL.md). For bugs or unexplained behavior, use [debugging and investigation](debugging-investigation/SKILL.md).
 - For domain expertise, use [AI engineering](ai-engineering/SKILL.md), [data engineering](data-engineering/SKILL.md), [backend engineering](backend-engineering/SKILL.md), [Rust engineering](rust-engineering/SKILL.md), [Web3 engineering](web3-engineering/SKILL.md), [defensive cybersecurity](defensive-cybersecurity/SKILL.md), or [DevOps and reliability](devops-reliability/SKILL.md).
