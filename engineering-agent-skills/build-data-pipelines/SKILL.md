@@ -1,0 +1,22 @@
+---
+name: build-data-pipelines
+description: Build and troubleshoot Airflow, Airbyte, Python ETL, and CDC pipelines for warehouses and data marts. Verify replay, freshness, and correctness.
+---
+
+# Build data pipelines
+
+Start with the downstream decision, data owner, source of truth, table grain, expected volume, freshness target and tolerated loss. Identify personal or sensitive columns and who can read each layer before granting source access or replicating data. Apply least-privilege connector roles, scoped secrets and retention rules to raw data, warehouse tables, marts and logs.
+
+## Set pipeline boundaries
+
+- Give Airbyte responsibility for connector-driven extraction and loading, and Airflow responsibility for dependencies, timing, retries and backfills. Choose one schedule owner for a sync. When Airflow triggers Airbyte, persist and track the job ID to a terminal result before running dependent transformations. On an ambiguous trigger or a polling timeout, reconcile the existing job before starting another. Prevent overlapping writes when retries or backfills target the same partition or connection.
+- Choose full refresh for small snapshots when replacement is affordable. Choose cursor-based incremental sync when a reliable cursor, update semantics and delete policy meet the contract. Choose change data capture (CDC) when the contract needs log-based changes or deletes and the source can support them. Verify the source and destination connector versions, table key requirements, snapshot, checkpoint, replay and delete behavior before committing to the design. [Airbyte CDC](https://docs.airbyte.com/platform/understanding-airbyte/cdc)
+- For PostgreSQL CDC, define the publication scope, replication slot owner, and recovery plan for a lost or invalid checkpoint. Estimate source write-ahead log (WAL) retention under peak writes and connector outage. Alert on lag, retained WAL and disk headroom. Treat connector resets and re-snapshots as controlled recovery operations because they can require rebuilding downstream state. [Airbyte PostgreSQL source](https://docs.airbyte.com/integrations/sources/postgres)
+- Keep transformations deterministic against an explicit interval or input version. Use Python where custom extraction, parsing or quality checks warrant it and warehouse SQL for set-based work the engine can do efficiently. Carry the stable key, source change order and operation where required. Define how duplicates, deletes, late arrivals and schema changes affect the output. Publish with a transactional merge or atomic replacement where supported. [Airflow task best practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)
+- Model curated warehouse tables for reuse. Give each mart a named consumer, clear grain, measure definitions and ownership. Validate those definitions and the results before promoting a changed schema or refreshed mart.
+
+## Validate and explain
+
+Use a representative fixture with snapshot rows, updates, deletes, duplicates, out-of-order changes and schema drift. Interrupt a run around the load and checkpoint boundary, retry it, and compare the final output to the expected state. Reconcile source and warehouse at a common watermark using counts plus key-level differences or checksums as appropriate. Test backfills with bounded partitions and measure their impact on routine freshness.
+
+Report data lag, run duration, bad-row counts, reconciliation differences, and source or warehouse cost with the tested data volume. Label sample observations and projected costs. Explain to customers or leadership when corrected data becomes visible, which metrics are affected, and how recovery preserves the published business numbers.
