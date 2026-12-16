@@ -6,6 +6,7 @@ Apply the concepts and decision criteria to the problem first. Evaluate named to
 
 - For reasoning across disciplines, use [senior problem solving](senior-problem-solving/SKILL.md).
 - For requirements and architecture, use [systems analysis and design](systems-analysis-design/SKILL.md). For bugs or unexplained behavior, use [debugging and investigation](debugging-investigation/SKILL.md).
+- For quality, robustness, and release readiness, use [software QA](software-qa/SKILL.md). For authorized assessment scope, findings, remediation and control verification, use [penetration test assurance](penetration-test-assurance/SKILL.md).
 - For domain expertise, use [AI engineering](ai-engineering/SKILL.md), [data engineering](data-engineering/SKILL.md), [backend engineering](backend-engineering/SKILL.md), [Rust engineering](rust-engineering/SKILL.md), [Web3 engineering](web3-engineering/SKILL.md), [defensive cybersecurity](defensive-cybersecurity/SKILL.md), or [DevOps and reliability](devops-reliability/SKILL.md).
 - For stakeholder discussions, explanations, and presentations, use [technical communication](technical-communication/SKILL.md).
 

@@ -13,12 +13,14 @@ Start with the problem, existing context, and requirements. Compare approaches a
 | [Senior problem solving](engineering-agent-skills/senior-problem-solving/SKILL.md) | Computer science, data analysis, and business decisions |
 | [Systems analysis and design](engineering-agent-skills/systems-analysis-design/SKILL.md) | Requirements, current workflows, architecture, data flow, and acceptance criteria |
 | [Debugging and investigation](engineering-agent-skills/debugging-investigation/SKILL.md) | Reproduction, competing hypotheses, causal evidence, and regression verification |
+| [Software QA](engineering-agent-skills/software-qa/SKILL.md) | Risk-based coverage, functional and non-functional testing, resilience, and release readiness |
 | [AI engineering](engineering-agent-skills/ai-engineering/SKILL.md) | Model behavior, evaluation, LLM workflows, data quality, and operations |
 | [Data engineering](engineering-agent-skills/data-engineering/SKILL.md) | Python, SQL, Airflow, Airbyte, CDC, warehouses, and data quality |
 | [Backend engineering](engineering-agent-skills/backend-engineering/SKILL.md) | Node.js, TypeScript, Go (Golang), APIs, PostgreSQL, Redis, and distributed services |
 | [Rust engineering](engineering-agent-skills/rust-engineering/SKILL.md) | Ownership, concurrency, async systems, streaming, and performance |
 | [Web3 engineering](engineering-agent-skills/web3-engineering/SKILL.md) | Blockchain integrations, transaction safety, RPC, indexing, and finality |
 | [Defensive cybersecurity](engineering-agent-skills/defensive-cybersecurity/SKILL.md) | Trust boundaries, security reviews, hardening, and incident triage |
+| [Penetration test assurance](engineering-agent-skills/penetration-test-assurance/SKILL.md) | Assessment scope and authorization, findings, remediation, and closure |
 | [DevOps and reliability](engineering-agent-skills/devops-reliability/SKILL.md) | Docker, CI/CD, observability, capacity, and recovery |
 | [Technical communication](engineering-agent-skills/technical-communication/SKILL.md) | Discovery, explanations, feedback, and executive or client presentations |
 
