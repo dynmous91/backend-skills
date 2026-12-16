@@ -12,4 +12,4 @@ Five reusable Agent Skills for backend engineering, DevOps, Web3, data pipelines
 
 Copy a skill folder into your project's `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. See the [installation and reuse guide](engineering-agent-skills/README.md) for other agents.
 
-[Download all five skills](engineering-agent-skills.zip) or get [individual ZIPs for Claude Chat and Cowork](claude-skill-zips/).
+[Browse all five skill folders](engineering-agent-skills/) and share them as source files.

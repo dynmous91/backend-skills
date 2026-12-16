@@ -1,6 +1,6 @@
 # Engineering Agent Skills
 
-Each skill consists of a named folder containing one self-contained `SKILL.md`. Share the folder and its single file, or share the collection ZIP. The files use the [Agent Skills format](https://agentskills.io/specification) and contain workflow instructions and optional source links. They require no bundled scripts, credentials, connectors, or links to another skill.
+Each skill consists of a named folder containing one self-contained `SKILL.md`. Share the folder or link directly to its Markdown file. The files use the [Agent Skills format](https://agentskills.io/specification) and contain workflow instructions and optional source links.
 
 | Skill | Use it for |
 | --- | --- |
@@ -14,7 +14,7 @@ Each skill consists of a named folder containing one self-contained `SKILL.md`. 
 
 - **Codex** — Copy the desired skill folder into `.agents/skills/` in the receiving repo and invoke it with `$skill-name`. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 - **Claude Code** — Copy the folder into the receiving repo's `.claude/skills/` and invoke it with `/skill-name`. [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
-- **Claude Chat or Cowork** — Upload a per-skill ZIP. To create one from this collection, zip the individual skill folder so the archive opens to `skill-name/SKILL.md`. [Claude upload instructions](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+- **Claude Chat or Cowork** — Paste the Markdown into the conversation and ask Claude to follow it for the current task.
 - **Other agents** — Use the client's documented skill directory. If the client has no skill loader, attach or paste the Markdown and ask the agent to apply it to your task.
 
 For project-specific variants, copy the folder and edit its Markdown. If the original and variant will be installed together, give the variant a distinct folder name and update the frontmatter `name` to match.
