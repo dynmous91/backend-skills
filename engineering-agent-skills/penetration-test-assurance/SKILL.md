@@ -7,6 +7,16 @@ description: Scope authorized penetration test engagements, assess coverage and 
 
 Work from the system owner's security objectives and the decisions the assessment must support. Help the team commission an authorized engagement with qualified assessors, review its evidence, and turn findings into durable fixes. Handle reports and evidence as sensitive material. Use ordinary defensive control checks for in-house validation.
 
+## Shared operating workflow
+
+Apply this workflow whether the request is to explain, investigate, review, recommend, implement, or operate. Use the domain sections to choose the relevant concepts and checks. Scale the work to the request and the consequences. When combining skills, apply the workflow once and combine the evidence.
+
+1. **Frame the request.** Identify the requested deliverable, audience, desired outcome, existing context, constraints, and what success means. Surface material security, privacy, integrity, and reliability risks early. Make reasonable reversible assumptions explicit. Ask for clarification or approval when a consequential gap prevents responsible progress.
+2. **Establish the evidence.** Inspect the relevant requirements, artifacts, data, or observed behavior. Separate observations from assumptions and hypotheses. Research missing decision-critical facts in primary sources when available. Verify that their version, scope, and conditions apply, and identify what remains uncertain.
+3. **Choose an approach.** Where a decision is open, compare viable options against the same criteria, including keeping or adapting the current approach when it fits. Explain the recommendation and its main tradeoff. Evaluate tools after defining the required capabilities, and honor explicit technology constraints.
+4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
+5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
+
 ## Common concepts and choices
 
 - **Select the assurance method.** Use threat modeling for architectural blind spots, configuration and code review for control implementation, and functional security tests for expected control behavior. Consider an independent penetration test when the owner needs point-in-time assurance about residual risk under an agreed scope. Combine methods when a release depends on both continuous controls and independent evidence. [UK NCSC penetration testing guidance](https://www.ncsc.gov.uk/guidance/penetration-testing)

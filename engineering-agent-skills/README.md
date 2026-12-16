@@ -4,6 +4,8 @@ Each skill consists of a named folder containing one self-contained `SKILL.md`. 
 
 Apply the concepts and decision criteria to the problem first. Evaluate named tools as candidates when the task calls for a technology decision or the existing environment already uses them.
 
+Every skill contains the same [operating workflow](senior-problem-solving/SKILL.md#shared-operating-workflow) so it works independently. When updating the shared behavior in this collection, apply the same change to every copy.
+
 - For reasoning across disciplines, use [senior problem solving](senior-problem-solving/SKILL.md).
 - For requirements and architecture, use [systems analysis and design](systems-analysis-design/SKILL.md). For bugs or unexplained behavior, use [debugging and investigation](debugging-investigation/SKILL.md).
 - For quality, robustness, and release readiness, use [software QA](software-qa/SKILL.md). For authorized assessment scope, findings, remediation and control verification, use [penetration test assurance](penetration-test-assurance/SKILL.md).

@@ -8,6 +8,8 @@ Each skill explains common real-world concepts, compares viable approaches, and 
 
 Start with the problem, existing context, and requirements. Compare approaches and the capabilities they need before evaluating specific tools. Named technologies illustrate candidates or existing stacks. When a tool choice is in scope, weigh evidence, compatibility, operational ownership, cost, and migration tradeoffs.
 
+All thirteen skills use the same [operating workflow](engineering-agent-skills/senior-problem-solving/SKILL.md#shared-operating-workflow). They frame the request, establish evidence, choose an approach, verify the work, and report the result. Domain sections supply the specialized concepts and checks within that workflow.
+
 | Skill | Use it for |
 | --- | --- |
 | [Senior problem solving](engineering-agent-skills/senior-problem-solving/SKILL.md) | Computer science, data analysis, and business decisions |

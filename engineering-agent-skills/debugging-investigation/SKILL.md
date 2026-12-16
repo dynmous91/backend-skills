@@ -7,12 +7,21 @@ description: Investigate bugs, logical errors, regressions, and anomalies. Recon
 
 Establish the expected behavior from a contract, business rule, known-good revision, or trustworthy baseline. Define the first wrong observable result, when it appears, who is affected, and what still works. Keep evidence and proposed changes within the authorized environment and protect sensitive inputs, credentials, and logs.
 
-## Work from evidence to cause
+## Shared operating workflow
 
-1. **Reconstruct.** Collect exact versions, configuration, input shape, trace or job IDs, time range, and recent changes. Check clock alignment and event ordering when comparing distributed logs. Preserve the original evidence and distinguish the user's symptoms from downstream effects.
-2. **Compare.** Find a working control that is comparable by time, load, inputs, environment, or revision. Trace one end-to-end path across relevant code, state, network, data, or dependencies. Locate the first point where a required invariant breaks.
-3. **Test discriminating hypotheses.** Rank causes by fit to the observations and choose the smallest safe experiment that makes competing hypotheses predict different results. Use a minimal reproduction, revision bisect, deterministic fixture, query analysis, controlled load, or temporary instrumentation as appropriate. Change one factor at a time where feasible. Record what the result rules in or out.
-4. **Confirm and close the loop.** Verify the diagnosis with an independent signal or by showing why the evidence supports the mechanism. If implementing a fix, demonstrate the same failure case and a representative normal path before and after. For intermittent issues, repeat relevant conditions and state the observation window and remaining uncertainty.
+Apply this workflow whether the request is to explain, investigate, review, recommend, implement, or operate. Use the domain sections to choose the relevant concepts and checks. Scale the work to the request and the consequences. When combining skills, apply the workflow once and combine the evidence.
+
+1. **Frame the request.** Identify the requested deliverable, audience, desired outcome, existing context, constraints, and what success means. Surface material security, privacy, integrity, and reliability risks early. Make reasonable reversible assumptions explicit. Ask for clarification or approval when a consequential gap prevents responsible progress.
+2. **Establish the evidence.** Inspect the relevant requirements, artifacts, data, or observed behavior. Separate observations from assumptions and hypotheses. Research missing decision-critical facts in primary sources when available. Verify that their version, scope, and conditions apply, and identify what remains uncertain.
+3. **Choose an approach.** Where a decision is open, compare viable options against the same criteria, including keeping or adapting the current approach when it fits. Explain the recommendation and its main tradeoff. Evaluate tools after defining the required capabilities, and honor explicit technology constraints.
+4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
+5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
+
+## Investigation guidance
+
+- **Establish evidence.** Collect exact versions, configuration, input shape, trace or job IDs, time range, and recent changes. Check clock alignment and event ordering when comparing distributed logs. Preserve the original evidence and distinguish the user's symptoms from downstream effects. Find a working control that is comparable by time, load, inputs, environment, or revision.
+- **Choose an approach.** Trace a relevant end-to-end path and look for the first point where a required invariant breaks. Rank hypotheses by fit to the available evidence. Choose the smallest safe experiment that makes competing hypotheses predict different results, and change one factor at a time where feasible.
+- **Verify.** Confirm the diagnosis with an independent signal or show why the evidence supports the mechanism. If implementing a fix, demonstrate the same failure case and a representative normal path before and after. For intermittent issues, repeat relevant conditions and state the observation window and remaining uncertainty.
 
 ## Common concepts and choices
 
