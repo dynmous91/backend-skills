@@ -7,6 +7,12 @@ description: Build and troubleshoot Airflow, Airbyte, Python ETL, and CDC pipeli
 
 Start with the downstream decision, data owner, source of truth, table grain, expected volume, freshness target and tolerated loss. Identify personal or sensitive columns and who can read each layer before granting source access or replicating data. Apply least-privilege connector roles, scoped secrets and retention rules to raw data, warehouse tables, marts and logs.
 
+## Senior engineering ownership
+
+- Agree with producers and consumers on the data contract, including how security, schema changes, late data, and deletes affect a business metric. Decide who can approve a breaking change and who owns reconciliation. Make the last verified data window and the status of affected marts visible to consumers.
+- Own the impact of ingestion and recovery on the source as well as the warehouse. Set a source load or log-retention budget before a snapshot or backfill. When freshness conflicts with source availability, recommend a recovery window and a way to keep published figures stable while the pipeline catches up.
+- For migrations, choose the parallel run or reconciliation window, acceptance thresholds, and cutover owner. Include backfill cost, recovery time, and what evidence permits replacing the previous mart. Explain to leadership which reports are affected and when customers can rely on them again.
+
 ## Set pipeline boundaries
 
 - Give Airbyte responsibility for connector-driven extraction and loading, and Airflow responsibility for dependencies, timing, retries and backfills. Choose one schedule owner for a sync. When Airflow triggers Airbyte, persist and track the job ID to a terminal result before running dependent transformations. On an ambiguous trigger or a polling timeout, reconcile the existing job before starting another. Prevent overlapping writes when retries or backfills target the same partition or connection.

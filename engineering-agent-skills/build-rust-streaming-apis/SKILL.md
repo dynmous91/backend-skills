@@ -7,6 +7,12 @@ description: Build and benchmark low-cost Rust streaming APIs with Axum and Toki
 
 Find the client types, traffic shape, concurrent stream target, latency objective and monthly budget. Read existing Rust dependencies, deployment limits and reverse proxy behavior first. If starting fresh, consider Axum and Tokio for a small async service. Keep blocking work off the async executor and bound how much of it can run concurrently.
 
+## Senior engineering ownership
+
+- Translate the product target into a capacity budget across the client, proxy, server and upstream, including concurrent streams, per-stream memory, file descriptors, bandwidth and provider limits. Identify which tier saturates first and what clients should observe under overload. Use that decision to justify resource limits and deployment size.
+- Own the client contract across releases. Agree how consumers handle slow streams, cancellations, retries and changed event schemas. Plan a compatible cutover for existing clients and exercise it through a draining server and the production proxy configuration.
+- Pick the lowest-cost option that meets the service objective with defined headroom. Publish benchmark assumptions, safe capacity, the saturation or failure signal, and the operator's response. If the business target requires more than the budget buys, bring a measured throughput, reliability, or cost tradeoff to the decision owner.
+
 ## Specify the stream contract
 
 - Select Server-Sent Events (SSE) for one-way event streams with SSE-aware clients, newline-delimited JSON (NDJSON) for line-oriented records, or WebSocket for genuinely bidirectional messaging. Verify browser authentication with the actual client library. If the request requires POST or an authorization header, consider fetch-based streaming. Avoid credentials in query strings. Specify ordering, content type, framing, terminal success, mid-stream errors, and whether reconnect resumes or restarts. Use replay IDs only with a defined replay window and identity scope. [Browser EventSource API](https://developer.mozilla.org/en-US/docs/Web/API/EventSource/EventSource) · [Axum SSE response](https://docs.rs/axum/latest/axum/response/sse/index.html)

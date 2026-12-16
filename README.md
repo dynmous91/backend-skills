@@ -2,6 +2,8 @@
 
 Five reusable Agent Skills for backend engineering, DevOps, Web3, data pipelines, and AI integration. Each skill is a standalone `SKILL.md` in its own folder.
 
+The [senior backend and DevOps skill](engineering-agent-skills/solve-backend-systems/SKILL.md#senior-engineering-expectations) defines the shared expectations for security, technical judgment, cross-team ownership, production delivery, and communication. Each specialist skill applies those expectations to the decisions specific to its domain.
+
 | Skill | Use it for |
 | --- | --- |
 | [Solve backend systems](engineering-agent-skills/solve-backend-systems/SKILL.md) | Debugging, architecture decisions, experiments, and rollout |

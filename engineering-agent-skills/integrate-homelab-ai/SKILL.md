@@ -7,6 +7,12 @@ description: Connect homelab apps to local or hosted models using LiteLLM and La
 
 Inventory the target homelab's network access, host resources, local model runtimes, credentials, expected concurrency and monthly budget. Identify which inputs may leave the homelab before selecting a model or enabling fallback. Establish a simple quality and latency baseline with representative, approved data.
 
+## Senior engineering ownership
+
+- Define which business decisions the integration assists, what failure a user can tolerate, and which decisions or write actions require human or application approval. Agree who owns data classification, provider changes, and access to prompts or traces.
+- Recommend a deployment based on quality at an acceptable cost and risk. Compare a deterministic baseline, local inference, and approved hosted inference where applicable. Give the condition under which added workflow complexity or cloud capacity is justified.
+- Own behavior during model upgrades and outages. Pin the evaluated versions, compare candidate output against the current route, stage the rollout, and define a rollback path that preserves routing and privacy rules. Give operators observable triggers for rising invalid output, cost, or latency. Explain to users what remains available when inference or a tool is unavailable.
+
 ## Place responsibilities
 
 - Use LiteLLM as the model gateway for credentials, model aliases, provider selection and usage visibility. Use LangChain for application workflows such as deterministic chains, structured results and retrieval when the job needs them. Adopt tool calling only when the task benefits from it. Enforce argument validation and caller authorization in application code, especially before writes or external actions. Keep the caller's data policy and authorization context across routing, retries and tool use.

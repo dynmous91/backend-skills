@@ -7,6 +7,12 @@ description: Design secure Web3 backends for transaction submission, signing, RP
 
 Start with the business operation, supported networks and chain IDs, value at risk, allowed signers, and the point at which the product can tell users an operation succeeded. Trace the existing API, job queue, persistence, signing service, RPC provider and user-visible state before changing them. State the security and correctness requirements up front.
 
+## Senior engineering ownership
+
+- Agree with product, security and operations on the maximum value at risk, trusted custody boundary, finality policy, and who can pause and resume writes. Treat a change to those guarantees as a product and risk decision. Make unresolved risk and its owner visible before rollout.
+- Own the consistency between chain observations, the internal ledger, and the customer status. For an ambiguous payout, prioritize reconciliation and preserve read-only status access. Define the evidence and decision owner needed before permitting a fresh payment. Give support a clear explanation of pending, settled, and recoverable states.
+- Plan migrations for intents already in progress. Decide who owns nonce allocation during cutover, how old workers drain, and how the recovery plan preserves pending hashes and authorization. Gate rollout on reconciliation evidence and watch pending age, provider disagreement, and ledger drift. Assign an operator and a pause threshold when real funds are involved.
+
 ## Submission and reconciliation
 
 - Treat the signer as a privileged service. Choose external signing or scoped managed custody to match the product. Never request or log seed phrases or private keys. Validate caller and tenant, network, sender, recipient, amount, and allowed transaction intent before signing or relaying. Keep privileged endpoints separate from read traffic where isolation warrants it. Use integer base units or exact decimals for value and fees.
