@@ -6,7 +6,7 @@ The [senior backend and DevOps skill](engineering-agent-skills/solve-backend-sys
 
 | Skill | Use it for |
 | --- | --- |
-| [Solve backend systems](engineering-agent-skills/solve-backend-systems/SKILL.md) | Debugging, architecture decisions, experiments, and rollout |
+| [Senior backend and DevOps practice](engineering-agent-skills/solve-backend-systems/SKILL.md) | How a senior engineer designs, builds, validates, delivers, and operates across the expertise domains |
 | [Build Web3 backends](engineering-agent-skills/build-web3-backends/SKILL.md) | Transaction safety, RPC integration, and finality |
 | [Build data pipelines](engineering-agent-skills/build-data-pipelines/SKILL.md) | Airflow, Airbyte, CDC, warehouses, and data marts |
 | [Integrate homelab AI](engineering-agent-skills/integrate-homelab-ai/SKILL.md) | LiteLLM, LangChain, model routing, privacy, and evaluation |

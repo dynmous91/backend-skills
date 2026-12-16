@@ -5,7 +5,7 @@ description: Connect homelab apps to local or hosted models using LiteLLM and La
 
 # Integrate homelab AI
 
-Inventory the target homelab's network access, host resources, local model runtimes, credentials, expected concurrency and monthly budget. Identify which inputs may leave the homelab before selecting a model or enabling fallback. Establish a simple quality and latency baseline with representative, approved data.
+Own the boundary between homelab applications, model infrastructure, and approved hosted providers. Define available compute, network and credential boundaries, expected concurrency, and budget. Set data residency and the quality and latency baseline before selecting routes or workflow behavior.
 
 ## Senior engineering ownership
 

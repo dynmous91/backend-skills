@@ -5,7 +5,7 @@ description: Build and benchmark low-cost Rust streaming APIs with Axum and Toki
 
 # Build Rust streaming APIs
 
-Find the client types, traffic shape, concurrent stream target, latency objective and monthly budget. Read existing Rust dependencies, deployment limits and reverse proxy behavior first. If starting fresh, consider Axum and Tokio for a small async service. Keep blocking work off the async executor and bound how much of it can run concurrently.
+Own the design, implementation, and operation of a low-cost Rust streaming service. Set the client contract, concurrency target, latency objective, and monthly budget. Choose an async framework that fits the team and deployment. For a new service, consider Axum and Tokio. Bound blocking work and keep it off the async executor.
 
 ## Senior engineering ownership
 

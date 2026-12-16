@@ -1,11 +1,11 @@
 ---
 name: build-data-pipelines
-description: Build and troubleshoot Airflow, Airbyte, Python ETL, and CDC pipelines for warehouses and data marts. Verify replay, freshness, and correctness.
+description: Own the design, delivery, and operation of Airflow, Airbyte, Python ETL, and CDC pipelines for warehouses and data marts, including data contracts and validation.
 ---
 
 # Build data pipelines
 
-Start with the downstream decision, data owner, source of truth, table grain, expected volume, freshness target and tolerated loss. Identify personal or sensitive columns and who can read each layer before granting source access or replicating data. Apply least-privilege connector roles, scoped secrets and retention rules to raw data, warehouse tables, marts and logs.
+Own the flow from source systems through the warehouse to published marts. Translate what consumers need into table grain, volume, freshness, and retention expectations. Define the source of truth, data ownership and access boundaries. Apply least-privilege connector roles, scoped secrets and retention rules to raw data, warehouse tables, marts and logs.
 
 ## Senior engineering ownership
 
