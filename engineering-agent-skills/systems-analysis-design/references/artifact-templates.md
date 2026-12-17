@@ -58,3 +58,5 @@ For a new system, document the existing business workflow or baseline. Define me
 ```
 
 Include applicable sections and select only the diagrams needed to answer design questions. Context and container views establish system boundaries. Component and sequence diagrams clarify responsibilities and interactions. Data flow, entity relationships, and state diagrams cover data ownership, relationships, and lifecycle. Use actual requirements and expected workload to reason about quality attributes. Trace critical requirements to design choices and observable verification. Record unresolved assumptions and revise the design after targeted experiments or implementation evidence.
+
+In Technology Selection, connect each recommended technology to the capabilities the system or prototype must demonstrate, its expected fidelity, and the confirmed constraints. Include meaningful alternatives and tradeoffs when the choice is consequential. Treat tool selection as an open decision where key expectations remain unresolved.
