@@ -17,6 +17,8 @@ Apply this workflow whether the request is to explain, investigate, review, reco
 4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
 5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
 
+Before substantial new projects, architectural changes, or decision-driving experiments, capture the relevant problem analysis, requirements, engineering concerns, alternatives, design, and acceptance criteria. Use `systems-analysis-design` for the analysis/design templates and ADRs, and the relevant specialist skill for experiment design, root cause analysis, threat modeling, test design, or operational runbooks. Adapt the artifacts to the complexity of the work and use established project documentation.
+
 For executed projects, experiments, software, scripts, or automation that produce a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the full template when available. Scope documentation to the work performed and update relevant sections for incremental changes.
 
 ## Common concepts and choices
@@ -25,6 +27,15 @@ For executed projects, experiments, software, scripts, or automation that produc
 - **Test level and scope.** Use unit or component tests for local rules and edge cases, integration tests for dependencies and persistence, contract tests for producer and consumer compatibility, and a focused set of end-to-end tests for critical journeys. Use acceptance testing with stakeholders when the open question is whether the workflow serves the business need.
 - **Input and state coverage.** Use equivalence classes and boundary values for ranges and validation rules, decision tables for combinations of conditions, and state-transition checks for lifecycle behavior. Use repeatable automation for stable checks and exploratory sessions for unclear requirements, unexpected interactions, and usability.
 - **Robustness and recovery.** Check realistic load against latency, throughput, and error limits. Use bounded staging scenarios or controlled service doubles for timeouts, unavailable dependencies, duplicate requests, restarts, and interrupted work. Verify degradation, state integrity, recovery time, and what users see. Validate ordinary security-control behavior with authorized fixtures and expected allow and deny outcomes.
+
+## Test design pattern
+
+For a substantial feature, system, or release, document the test objectives and scope, requirements and risk priorities, test environment and representative fixtures, test levels, scenarios, expected results, and release or acceptance criteria. Map critical requirements to evidence using an existing test plan or a traceability table.
+
+| Requirement or risk | Scenario and preconditions | Test inputs and steps | Expected outcome or threshold | Test level | Result and evidence |
+| --- | --- | --- | --- | --- | --- |
+
+Include normal, boundary, failure, recovery, and regression scenarios according to the risks. Identify performance, security, accessibility, and compatibility checks when they affect acceptance. Record setup and revision information, observed results, defects, coverage gaps, and the release decision. Update the plan as requirements and interfaces change.
 
 ## Collect evidence and advise on release
 

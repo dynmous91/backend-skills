@@ -14,6 +14,20 @@ Start with [senior problem solving](senior-problem-solving/SKILL.md) when you wa
 - For stakeholder discussions, explanations, and presentations, use [technical communication](technical-communication/SKILL.md).
 - For project and experiment READMEs, use [project documentation](project-documentation/SKILL.md). It covers execution, architecture, results, and reproducibility.
 
+## Engineering artifact patterns
+
+Use these patterns at the level of detail justified by the work. Reuse existing project documentation when possible.
+
+| Pattern | Skill |
+| --- | --- |
+| System analysis and design documents, engineering concerns, and ADRs | [Systems analysis and design](systems-analysis-design/SKILL.md#preferred-analysis-and-design-artifacts) |
+| Experiment design | [Senior problem solving](senior-problem-solving/SKILL.md#experiment-design-pattern) |
+| Root cause analysis | [Debugging and investigation](debugging-investigation/SKILL.md#root-cause-analysis-rca-pattern) |
+| Threat modeling | [Defensive cybersecurity](defensive-cybersecurity/SKILL.md#threat-modeling-pattern) |
+| Test design | [Software QA](software-qa/SKILL.md#test-design-pattern) |
+| Operational runbook | [DevOps and reliability](devops-reliability/SKILL.md#operational-runbook-pattern) |
+| Project README | [Project documentation](project-documentation/SKILL.md#preferred-readme-structure) |
+
 ## Use in a project or another agent
 
 - **Codex** — Copy the desired skill folder into `.agents/skills/` in the receiving repo and invoke it with `$skill-name`. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)

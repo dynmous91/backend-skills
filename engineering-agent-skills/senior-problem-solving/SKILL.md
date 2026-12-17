@@ -17,6 +17,8 @@ Apply this workflow whether the request is to explain, investigate, review, reco
 4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
 5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
 
+Before substantial new projects, architectural changes, or decision-driving experiments, capture the relevant problem analysis, requirements, engineering concerns, alternatives, design, and acceptance criteria. Use `systems-analysis-design` for the analysis/design templates and ADRs, and the relevant specialist skill for experiment design, root cause analysis, threat modeling, test design, or operational runbooks. Adapt the artifacts to the complexity of the work and use established project documentation.
+
 For executed projects, experiments, software, scripts, or automation that produce a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the full template when available. Scope documentation to the work performed and update relevant sections for incremental changes.
 
 ## Bring the relevant expertise together
@@ -77,6 +79,28 @@ When a technology decision is in scope, weigh workload fit, integration, team ow
 - **Change or operate a system** — Carry the recommendation through authorized execution and verification. Match sustained ownership, testing, and rollout work to the assignment.
 
 For consequential decisions, set an early checkpoint when timing matters. Record the experiment's question, setup, workload, method, and pass threshold before running it. For changes with material risk, define how to reverse or recover and check the outcome against the original measure after delivery.
+
+## Experiment design pattern
+
+For an experiment, benchmark, prototype, or proof of concept intended to support a decision, capture the following in an experiment record or relevant README sections before running it. Update the record with evidence after execution.
+
+```markdown
+# Experiment Design
+
+## Question and Decision
+## Hypothesis
+## Baseline and Alternatives
+## Scope and Assumptions
+## Environment, Dataset, and Workload
+## Variables and Controls
+## Metrics and Acceptance Thresholds
+## Method and Execution Steps
+## Results and Evidence
+## Limitations and Threats to Validity
+## Conclusion and Engineering Decision
+```
+
+Choose the comparison and metrics that could actually change the decision. Record the relevant versions, inputs, parameters, measurement window, and repetitions. Keep conditions comparable, vary the intended factor where feasible, and record material differences and uncertainty. Distinguish exploratory runs from validation against predetermined criteria. Preserve commands and result artifacts so another reader can reproduce the experiment. Report an inconclusive or failed experiment with its actual evidence and resulting decision.
 
 ## Present the decision
 

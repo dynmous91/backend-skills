@@ -17,6 +17,8 @@ Apply this workflow whether the request is to explain, investigate, review, reco
 4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
 5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
 
+Before substantial new projects, architectural changes, or decision-driving experiments, capture the relevant problem analysis, requirements, engineering concerns, alternatives, design, and acceptance criteria. Use `systems-analysis-design` for the analysis/design templates and ADRs, and the relevant specialist skill for experiment design, root cause analysis, threat modeling, test design, or operational runbooks. Adapt the artifacts to the complexity of the work and use established project documentation.
+
 For executed projects, experiments, software, scripts, or automation that produce a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the full template when available. Scope documentation to the work performed and update relevant sections for incremental changes.
 
 ## Analyze the current system
@@ -33,6 +35,98 @@ For executed projects, experiments, software, scripts, or automation that produc
 - Describe the capabilities, guarantees, integration boundaries, and acceptance checks of the proposed design before naming technologies. When technology selection is in scope, compare existing capabilities and plausible candidates against that design, including constraints on deployment, operations, data portability, and migration. Keep tool decisions open where the requirements or evidence are still unresolved.
 
 Describe the intended outcome and recommended option in plain language for business stakeholders. Give engineers the responsibilities, contracts, tradeoffs, and open decisions needed to do the work. Deliver an analysis, recommendation, or design at the requested level of detail.
+
+## Preferred analysis and design artifacts
+
+Capture the analysis and design before implementation for substantial new systems, architectural changes, or experiments that depend on consequential design decisions. Update existing documents when the project already has a documentation convention. For smaller work, combine relevant sections in the README or a short technical design. Revisit the design as evidence from implementation changes assumptions or decisions.
+
+### Analysis document (`ANALYSIS.md`)
+
+```markdown
+# System Analysis
+
+## Background
+## Problem Statement
+## Business Objectives
+## Stakeholders and User Personas
+## Current System Analysis
+## Functional Requirements
+## Non-Functional Requirements
+## Constraints and Assumptions
+## Existing Solutions
+## Feasibility Analysis
+## Risk Analysis
+## Success Metrics
+## Acceptance Criteria
+## Conclusion
+```
+
+For a new system, document the existing business workflow or baseline. Define measurable success criteria and distinguish confirmed requirements, assumptions, and open decisions. Link evidence, affected users, and business rules to significant requirements. Compare viable options, including reuse or adapting the current approach, against comparable requirements, cost, feasibility, and risk.
+
+### Design document (`DESIGN.md`)
+
+```markdown
+# System Design
+
+## Design Objectives
+## Proposed Solution
+## Architecture Overview
+
+### System Context Diagram
+### Container Diagram
+### Component Diagram
+### Sequence Diagram
+### Data Flow Diagram
+### Entity Relationship Diagram
+
+## Domain Model
+## API Design
+## Database Design
+## Technology Selection
+## Alternative Approaches
+## Architecture Decisions and Tradeoffs
+## Security Design
+## Scalability and Performance
+## Reliability and Fault Tolerance
+## Observability
+## Deployment Architecture
+## Testing Strategy
+## Cost Estimation
+## Implementation Plan
+```
+
+Include applicable sections and select only the diagrams needed to answer design questions. Context and container views establish system boundaries. Component and sequence diagrams clarify responsibilities and interactions. Data flow, entity relationships, and state diagrams cover data ownership, relationships, and lifecycle. Use actual requirements and expected workload to reason about quality attributes. Trace critical requirements to design choices and observable verification. Record unresolved assumptions and revise the design after targeted experiments or implementation evidence.
+
+## Engineering concerns
+
+Evaluate each concern that could affect the design. Convert material concerns into a design requirement, decision, measurable check, or documented open risk. Use the relevant specialist skill for deeper expertise.
+
+| Concern | Design questions and evidence |
+| --- | --- |
+| Correctness | What rules, invariants, input boundaries, and state transitions must hold? Which acceptance checks demonstrate them? |
+| Security and privacy | Which assets and trust boundaries need protection? How are identities, permissions, secrets, and data lifecycle handled? |
+| Scalability | What workload, concurrency, growth, quotas, and limiting resources determine capacity? |
+| Performance | What latency, throughput, resource, and complexity budgets matter? How will representative workloads be measured? |
+| Reliability | How do timeouts, retries, duplicates, unavailable dependencies, and restarts affect service and recovery? |
+| Data integrity | Who owns state? Which consistency, transaction, concurrency, idempotency, and reconciliation guarantees are required? |
+| Maintainability | Are responsibilities, contracts, coupling, ownership, and upgrade paths manageable? |
+| Observability | Which logs, metrics, traces, alerts, and identifiers answer operational questions? |
+| Testability | How do critical requirements map to normal, boundary, failure, and regression scenarios? |
+| Cost | What development, infrastructure, service usage, migration, and operating costs drive the decision? |
+| Extensibility | Which expected changes, compatibility requirements, and migration paths justify extension points? |
+| Usability and accessibility | Can target users complete the workflow, understand errors, and use relevant accessibility features? |
+
+## Architecture decision records (ADRs)
+
+For consequential decisions, use the project's ADR convention or a concise record linked from the design. Include:
+
+- **Title, status, and date** — Proposed, accepted, or superseded. Identify the decision owner where relevant.
+- **Context and decision drivers** — Requirements, constraints, evidence, and why a decision is needed.
+- **Options** — Plausible alternatives and their comparable costs, benefits, and risks.
+- **Decision and rationale** — Chosen approach, supporting evidence, assumptions, and accepted tradeoffs.
+- **Consequences and verification** — Implementation and operational effects, how to validate the decision, and conditions that would justify revisiting it.
+
+Preserve superseded decisions and link to their successors when the rationale matters to future readers. Use focused experiment designs, threat models, test designs, and runbooks from the relevant specialist skills when the system's risks warrant them.
 
 ## Common concepts and choices
 

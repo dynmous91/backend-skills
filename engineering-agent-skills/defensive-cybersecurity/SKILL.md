@@ -17,6 +17,8 @@ Apply this workflow whether the request is to explain, investigate, review, reco
 4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
 5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
 
+Before substantial new projects, architectural changes, or decision-driving experiments, capture the relevant problem analysis, requirements, engineering concerns, alternatives, design, and acceptance criteria. Use `systems-analysis-design` for the analysis/design templates and ADRs, and the relevant specialist skill for experiment design, root cause analysis, threat modeling, test design, or operational runbooks. Adapt the artifacts to the complexity of the work and use established project documentation.
+
 For executed projects, experiments, software, scripts, or automation that produce a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the full template when available. Scope documentation to the work performed and update relevant sections for incremental changes.
 
 ## Assess controls and prioritize risk
@@ -24,6 +26,17 @@ For executed projects, experiments, software, scripts, or automation that produc
 - Inventory assets, identities, roles, trust boundaries, and pathways between components. Identify which actions cross a tenant, privilege, or data boundary. Review where authentication, object-level authorization, input validation, encryption, audit and retention rules, and least privilege are enforced.
 - Review source, configuration, dependency inventories, and deployment records for missing controls or insecure defaults. For dependencies, confirm the affected component, deployed version, exposure, and proposed patch. Use recognized requirements where useful and select checks according to the system's actual risks. [OWASP Application Security Verification Standard](https://asvs.owasp.org/) · [NIST Secure Software Development Framework](https://csrc.nist.gov/projects/ssdf)
 - Verify defenses with static review, configuration checks, synthetic fixtures, and normal contract tests such as expected allow and deny decisions. Record the affected asset, condition, consequence, evidence, and confidence. Prioritize based on impact, exposure, likelihood, and existing controls. Recommend a specific mitigation and how the owner can verify it.
+
+## Threat modeling pattern
+
+For a new trust boundary, sensitive workflow, material security change, or security design review, document the scope, actors, assets, security objectives, data flows, and trust boundaries. Consider abuse cases at each relevant boundary, such as identity impersonation, unauthorized data or state changes, disclosure, disruption, and privilege escalation. Evaluate threats in the context of existing controls and exposure.
+
+Maintain a risk and control record with the following fields for material threats:
+
+| Threat or abuse case | Affected asset and boundary | Preconditions and impact | Existing controls | Proposed mitigation | Verification | Residual risk and owner |
+| --- | --- | --- | --- | --- | --- | --- |
+
+Prioritize mitigations by impact and likelihood against the actual architecture. Link proposed controls to the design and applicable acceptance checks. Verify with authorized reviews and representative allow/deny or resilience cases. Revisit the model when identities, data sensitivity, external dependencies, or trust boundaries change.
 
 ## Common concepts and choices
 

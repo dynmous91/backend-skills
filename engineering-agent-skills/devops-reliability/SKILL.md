@@ -17,6 +17,8 @@ Apply this workflow whether the request is to explain, investigate, review, reco
 4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
 5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
 
+Before substantial new projects, architectural changes, or decision-driving experiments, capture the relevant problem analysis, requirements, engineering concerns, alternatives, design, and acceptance criteria. Use `systems-analysis-design` for the analysis/design templates and ADRs, and the relevant specialist skill for experiment design, root cause analysis, threat modeling, test design, or operational runbooks. Adapt the artifacts to the complexity of the work and use established project documentation.
+
 For executed projects, experiments, software, scripts, or automation that produce a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the full template when available. Scope documentation to the work performed and update relevant sections for incremental changes.
 
 ## Review delivery and infrastructure
@@ -56,3 +58,24 @@ Define rollout, isolation, capacity, audit, and recovery requirements before sel
 ## Operate and improve
 
 During an incident, establish impact, owner, current mitigation, and update cadence. Coordinate bounded and reversible recovery steps and verify them against user-facing signals. Follow up with a factual timeline, contributing conditions, and prioritized actions with owners and testable outcomes. Look for recurring toil, unstable capacity, and ownership gaps. Recommend work based on risk reduction and operating cost and verify that changes improved the original metric.
+
+## Operational runbook pattern
+
+For deployed systems and repeatable operational workflows, document the procedures operators need to release, monitor, diagnose, and recover the service. Use the team's existing runbook location and tailor procedures to the service objectives and ownership model.
+
+```markdown
+# Operational Runbook
+
+## Service Overview and Ownership
+## Environments and Dependencies
+## Access and Prerequisites
+## Deployment and Release Verification
+## Service Health, Dashboards, and Alerts
+## Common Failure Scenarios and Diagnosis
+## Mitigation and Recovery Procedures
+## Rollback, Backup, and Restore
+## Escalation and Incident Communication
+## Recovery Verification
+```
+
+For each procedure specify the trigger or symptom, target environment, prerequisites, actual commands or linked automation, expected signals, branch or stopping conditions, and escalation path. Use the service's approved access path and existing secret references. Record relevant recovery objectives and state consistency constraints. Validate procedures against the implementation with appropriate checks or a controlled exercise and identify any steps still awaiting verification.

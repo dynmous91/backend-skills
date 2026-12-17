@@ -17,6 +17,8 @@ Apply this workflow whether the request is to explain, investigate, review, reco
 4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
 5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
 
+Before substantial new projects, architectural changes, or decision-driving experiments, capture the relevant problem analysis, requirements, engineering concerns, alternatives, design, and acceptance criteria. Use `systems-analysis-design` for the analysis/design templates and ADRs, and the relevant specialist skill for experiment design, root cause analysis, threat modeling, test design, or operational runbooks. Adapt the artifacts to the complexity of the work and use established project documentation.
+
 For executed projects, experiments, software, scripts, or automation that produce a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the full template when available. Scope documentation to the work performed and update relevant sections for incremental changes.
 
 ## Investigation guidance
@@ -39,3 +41,16 @@ Choose diagnostics once you know what observation would distinguish the hypothes
 ## Report the investigation
 
 Lead with impact, current status, and the evidence-backed conclusion. State contributing conditions separately from the mechanism that caused the behavior. Give the owner and next action. If evidence is incomplete, name the leading hypotheses, scope of uncertainty, and the next check that would change the conclusion. During restoration, favor reversible containment and preserve enough evidence for follow-up.
+
+## Root cause analysis (RCA) pattern
+
+For a material incident, regression, or recurring defect, record the expected and observed behavior, affected users or systems, impact, time window, and current status. Use the following structure, or the project's incident report convention.
+
+- Summary, scope, impact, and recovery status.
+- Factual timeline with time zone, relevant changes, and evidence references.
+- Investigation method, competing hypotheses, reproduction or comparison, and results.
+- Confirmed causal mechanism and contributing conditions, with unresolved uncertainty where applicable.
+- Mitigation, permanent corrective actions, and prevention or detection improvements.
+- Verification evidence, action owners, priorities, and follow-up criteria.
+
+Connect each causal claim to a trace, observation, reproduction, or controlled comparison. Check the original failure scenario and representative normal behavior after remediation. Use a causal chain or timeline where it clarifies dependencies and avoid attributing complex failures to a single cause without supporting evidence.

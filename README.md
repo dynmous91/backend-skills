@@ -10,6 +10,8 @@ Start with the problem, existing context, and requirements. Compare approaches a
 
 All fourteen skills use the same [operating workflow](engineering-agent-skills/senior-problem-solving/SKILL.md#shared-operating-workflow). They frame the request, establish evidence, choose an approach, verify the work, and report the result. Domain sections supply the specialized concepts and checks within that workflow.
 
+Substantial projects use the [analysis and design patterns](engineering-agent-skills/systems-analysis-design/SKILL.md#preferred-analysis-and-design-artifacts) to establish requirements, evaluate engineering concerns, and record architecture decisions before implementation. During execution, apply the relevant experiment, investigation, security, test design, or operational patterns. Capture the delivered implementation and reproducible evidence using [project documentation](engineering-agent-skills/project-documentation/SKILL.md).
+
 | Skill | Use it for |
 | --- | --- |
 | [Senior problem solving](engineering-agent-skills/senior-problem-solving/SKILL.md) | Computer science, data analysis, and business decisions |
