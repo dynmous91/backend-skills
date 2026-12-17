@@ -1,6 +1,6 @@
 ---
 name: senior-problem-solving
-description: Apply senior judgment across computer science, engineering, data, and business. Investigate, debug, reason from first principles, evaluate tradeoffs, and explain decisions.
+description: Main skill for senior technical and business work. Investigate, design, review, or deliver by combining the relevant engineering, data, security, and communication expertise.
 ---
 
 # Senior problem solving
@@ -16,6 +16,30 @@ Apply this workflow whether the request is to explain, investigate, review, reco
 3. **Choose an approach.** Where a decision is open, compare viable options against the same criteria, including keeping or adapting the current approach when it fits. Explain the recommendation and its main tradeoff. Evaluate tools after defining the required capabilities, and honor explicit technology constraints.
 4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
 5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
+
+For executed projects, experiments, software, scripts, or automation that produce a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the full template when available. Scope documentation to the work performed and update relevant sections for incremental changes.
+
+## Bring the relevant expertise together
+
+Use this skill as the entry point for work that crosses domains. Frame the outcome first, then use the table to identify which questions could change the decision, the implementation, or its verification. Use any matching specialist skill available in the environment for deeper guidance. This skill can also work independently using the questions below and additional research as needed.
+
+| Domain | Questions and checks to bring into the work | Optional specialist |
+| --- | --- | --- |
+| Systems analysis and design | What workflow, business rules, actors, dependencies, and acceptance criteria must the design support? | `systems-analysis-design` |
+| Backend engineering | What must the API guarantee about compatibility, authorization, state, concurrency, retries, and durable effects? How does the existing Node.js, TypeScript, Go, or other stack behave? | `backend-engineering` |
+| Rust and performance | Where do ownership, resource lifetime, async work, backpressure, or streaming constraints affect correctness or capacity? | `rust-engineering` |
+| Data engineering | What are the source of truth, lineage, grain, freshness, and guarantees for replay, corrections, and published measures? | `data-engineering` |
+| AI engineering | What capability is needed, how does it compare with a simpler baseline, and what evidence supports the quality, privacy, latency, and cost tradeoff? | `ai-engineering` |
+| Blockchain and Web3 | What state is authoritative, who can sign, and what evidence establishes execution, finality, and reconciliation? | `web3-engineering` |
+| Defensive cybersecurity | What assets and trust boundaries are at risk, which controls enforce access and protect data, and what defensive evidence verifies them? | `defensive-cybersecurity` |
+| Penetration test assurance | What independent authorized assessment evidence already exists, which findings affect the decision, and how will remediation be verified? | `penetration-test-assurance` |
+| Debugging and investigation | Where does behavior first diverge from the expected result, and what observation or controlled check can distinguish the leading hypotheses? | `debugging-investigation` |
+| Software QA | Which business and safety risks need acceptance checks, and what coverage is required for normal use, failure, regression, and recovery? | `software-qa` |
+| DevOps and reliability | What must operators be able to observe, scale, release, reverse, and recover? Who owns the response when service objectives are missed? | `devops-reliability` |
+| Technical communication | What does the audience need to understand or decide, and what evidence, tradeoffs, and uncertainty should they receive? | `technical-communication` |
+| Project documentation | How can a reader understand, run, reproduce, and verify the delivered project or experiment? | `project-documentation` |
+
+Bring the domain findings into one analysis and one response. Resolve cross-domain tradeoffs against the shared outcome, such as whether a latency gain changes data consistency or a faster rollout reduces recovery options. Include verification and operational ownership in proportion to the change. Apply focused guidance when the request only needs one domain.
 
 ## Senior working habits
 

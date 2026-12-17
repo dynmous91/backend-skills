@@ -6,11 +6,13 @@ Apply the concepts and decision criteria to the problem first. Evaluate named to
 
 Every skill contains the same [operating workflow](senior-problem-solving/SKILL.md#shared-operating-workflow) so it works independently. When updating the shared behavior in this collection, apply the same change to every copy.
 
-- For reasoning across disciplines, use [senior problem solving](senior-problem-solving/SKILL.md).
+Start with [senior problem solving](senior-problem-solving/SKILL.md) when you want one skill to draw on the relevant domains. It includes a domain guide and can be used independently. Use the specialists below for additional depth or focused assignments.
+
 - For requirements and architecture, use [systems analysis and design](systems-analysis-design/SKILL.md). For bugs or unexplained behavior, use [debugging and investigation](debugging-investigation/SKILL.md).
 - For quality, robustness, and release readiness, use [software QA](software-qa/SKILL.md). For authorized assessment scope, findings, remediation and control verification, use [penetration test assurance](penetration-test-assurance/SKILL.md).
 - For domain expertise, use [AI engineering](ai-engineering/SKILL.md), [data engineering](data-engineering/SKILL.md), [backend engineering](backend-engineering/SKILL.md), [Rust engineering](rust-engineering/SKILL.md), [Web3 engineering](web3-engineering/SKILL.md), [defensive cybersecurity](defensive-cybersecurity/SKILL.md), or [DevOps and reliability](devops-reliability/SKILL.md).
 - For stakeholder discussions, explanations, and presentations, use [technical communication](technical-communication/SKILL.md).
+- For project and experiment READMEs, use [project documentation](project-documentation/SKILL.md). It covers execution, architecture, results, and reproducibility.
 
 ## Use in a project or another agent
 

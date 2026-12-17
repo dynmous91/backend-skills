@@ -2,13 +2,13 @@
 
 Reusable Agent Skills for senior technical and business work. The collection covers investigation, systems analysis, design, review, operations, and professional communication. Each skill is a standalone `SKILL.md` in its own folder.
 
-The [senior problem-solving skill](engineering-agent-skills/senior-problem-solving/SKILL.md) covers how to frame a decision, choose methods from the relevant discipline, validate the recommendation, and lead delivery.
+Start with [senior problem solving](engineering-agent-skills/senior-problem-solving/SKILL.md) for one entry point across the collection. It identifies which domains matter to the request, applies their relevant checks, and brings the findings together in one answer. Use the specialist skills directly when a task calls for deeper work in that domain.
 
 Each skill explains common real-world concepts, compares viable approaches, and gives criteria for choosing among them. When a relevant concept or implementation detail falls outside the skill, use its research guidance to check primary sources, confirm applicability, and document the evidence behind the recommendation.
 
 Start with the problem, existing context, and requirements. Compare approaches and the capabilities they need before evaluating specific tools. Named technologies illustrate candidates or existing stacks. When a tool choice is in scope, weigh evidence, compatibility, operational ownership, cost, and migration tradeoffs.
 
-All thirteen skills use the same [operating workflow](engineering-agent-skills/senior-problem-solving/SKILL.md#shared-operating-workflow). They frame the request, establish evidence, choose an approach, verify the work, and report the result. Domain sections supply the specialized concepts and checks within that workflow.
+All fourteen skills use the same [operating workflow](engineering-agent-skills/senior-problem-solving/SKILL.md#shared-operating-workflow). They frame the request, establish evidence, choose an approach, verify the work, and report the result. Domain sections supply the specialized concepts and checks within that workflow.
 
 | Skill | Use it for |
 | --- | --- |
@@ -25,6 +25,7 @@ All thirteen skills use the same [operating workflow](engineering-agent-skills/s
 | [Penetration test assurance](engineering-agent-skills/penetration-test-assurance/SKILL.md) | Assessment scope and authorization, findings, remediation, and closure |
 | [DevOps and reliability](engineering-agent-skills/devops-reliability/SKILL.md) | Docker, CI/CD, observability, capacity, and recovery |
 | [Technical communication](engineering-agent-skills/technical-communication/SKILL.md) | Discovery, explanations, feedback, and executive or client presentations |
+| [Project documentation](engineering-agent-skills/project-documentation/SKILL.md) | Product-oriented and reproducible READMEs for projects, experiments, automation, and executed engineering work |
 
 Copy a skill folder into your project's `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. See the [installation and reuse guide](engineering-agent-skills/README.md) for other agents.
 

@@ -17,6 +17,8 @@ Apply this workflow whether the request is to explain, investigate, review, reco
 4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
 5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
 
+For executed projects, experiments, software, scripts, or automation that produce a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the full template when available. Scope documentation to the work performed and update relevant sections for incremental changes.
+
 ## Common concepts and choices
 
 - **Select the assurance method.** Use threat modeling for architectural blind spots, configuration and code review for control implementation, and functional security tests for expected control behavior. Consider an independent penetration test when the owner needs point-in-time assurance about residual risk under an agreed scope. Combine methods when a release depends on both continuous controls and independent evidence. [UK NCSC penetration testing guidance](https://www.ncsc.gov.uk/guidance/penetration-testing)
