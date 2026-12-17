@@ -1,6 +1,6 @@
 # Engineering Agent Skills
 
-Each skill consists of a named folder containing one self-contained `SKILL.md`. Share the folder or link directly to its Markdown file. The files use the [Agent Skills format](https://agentskills.io/specification) and contain workflow instructions and optional source links.
+Each skill consists of a named folder containing `SKILL.md` and any supporting references. Share or install the entire folder so the skill can read its references when needed. The files use the [Agent Skills format](https://agentskills.io/specification) and contain workflow instructions and optional source links.
 
 Apply the concepts and decision criteria to the problem first. Evaluate named tools as candidates when the task calls for a technology decision or the existing environment already uses them.
 
@@ -16,7 +16,7 @@ Start with [senior problem solving](senior-problem-solving/SKILL.md) when you wa
 
 ## Engineering artifact patterns
 
-Use these patterns at the level of detail justified by the work. Reuse existing project documentation when possible.
+Standalone analysis and design assignments start with user confirmation of scope, deliverable, depth, and location. Full documents are the default for the requested phase. Select the additional patterns relevant to the confirmed scope and reuse existing project documentation when possible.
 
 | Pattern | Skill |
 | --- | --- |

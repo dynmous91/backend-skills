@@ -5,11 +5,11 @@ description: Analyze existing systems and design future ones. Elicit requirement
 
 # Systems analysis and design
 
-Work between business stakeholders, users, engineers, and operators. Determine how the system works today, what outcome it must support, and which design can meet that outcome within its constraints. Match the depth of the analysis and artifacts to the decision.
+Work between business stakeholders, users, engineers, and operators. Determine how the system works today, what outcome it must support, and which design can meet that outcome within its constraints. Match the depth of the analysis and artifacts to the decision. Help the user settle the design before implementation when they ask for analysis or design.
 
 ## Shared operating workflow
 
-Apply this workflow whether the request is to explain, investigate, review, recommend, implement, or operate. Use the domain sections to choose the relevant concepts and checks. Scale the work to the request and the consequences. When combining skills, apply the workflow once and combine the evidence.
+Choose the workflow steps that serve the requested outcome, whether it is explanation, analysis, design, investigation, review, implementation, or operation. Treat the requested scope and deliverables as the boundary of the work. When combining skills, apply the workflow once and combine the relevant evidence without duplicating outputs.
 
 1. **Frame the request.** Identify the requested deliverable, audience, desired outcome, existing context, constraints, and what success means. Surface material security, privacy, integrity, and reliability risks early. Make reasonable reversible assumptions explicit. Ask for clarification or approval when a consequential gap prevents responsible progress.
 2. **Establish the evidence.** Inspect the relevant requirements, artifacts, data, or observed behavior. Separate observations from assumptions and hypotheses. Research missing decision-critical facts in primary sources when available. Verify that their version, scope, and conditions apply, and identify what remains uncertain.
@@ -17,9 +17,11 @@ Apply this workflow whether the request is to explain, investigate, review, reco
 4. **Act and verify.** Carry out authorized work that the request calls for. Use checks that can confirm the result or change the decision. Where applicable, check the normal and failure paths before claiming success. For consequential findings, record enough context to reproduce the evidence. Distinguish completed, planned, and blocked checks.
 5. **Communicate the result.** Lead with the answer, recommendation, or completed outcome. Give the supporting evidence and relevant tradeoffs, then state material uncertainty and the next action or decision owner when applicable. Tailor language and depth to the audience.
 
-Before substantial new projects, architectural changes, or decision-driving experiments, capture the relevant problem analysis, requirements, engineering concerns, alternatives, design, and acceptance criteria. Use `systems-analysis-design` for the analysis/design templates and ADRs, and the relevant specialist skill for experiment design, root cause analysis, threat modeling, test design, or operational runbooks. Adapt the artifacts to the complexity of the work and use established project documentation.
+For every new standalone analysis or design assignment, tell the user which skill applies and ask them to confirm the proposed scope, deliverable (analysis, design, or both), depth, and output location. Default to full documents for the requested phase. Ask focused discovery questions about consequential unknowns in the same message. Review enough existing context to frame those questions, then wait for the user's confirmation before substantive analysis, design, or document creation. A single confirmation covers the agreed task and supporting skills; ask again only if the scope materially expands or the user requests another decision. Honor explicit instructions to proceed without confirmation.
 
-For executed projects, experiments, software, scripts, or automation that produce a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the full template when available. Scope documentation to the work performed and update relevant sections for incremental changes.
+After confirmation, use `systems-analysis-design` for the relevant analysis/design template. Review engineering concerns internally and present those that matter to the decision. Templates, diagrams, ADRs, experiments, root cause analyses, threat models, test plans, runbooks, and other supporting deliverables are available when requested or included in the agreed scope. For requests limited to analysis or design, use read-only evidence and deliver the requested documents; obtain a separate request or explicit approval before implementation, executing experiments, changing the system, or producing additional artifacts. For a task already authorized to implement or operate, perform the analysis and verification required to complete it without imposing a separate design approval unless the user requests that checkpoint.
+
+When the authorized work includes executing a project, experiment, software, script, or automation that produces a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the template and update only relevant sections for incremental changes. A standalone analysis or design request uses its confirmed deliverables instead.
 
 ## Analyze the current system
 
@@ -38,68 +40,13 @@ Describe the intended outcome and recommended option in plain language for busin
 
 ## Preferred analysis and design artifacts
 
-Capture the analysis and design before implementation for substantial new systems, architectural changes, or experiments that depend on consequential design decisions. Update existing documents when the project already has a documentation convention. For smaller work, combine relevant sections in the README or a short technical design. Revisit the design as evidence from implementation changes assumptions or decisions.
+For a standalone analysis or design request, propose the scope and obtain the user's confirmation before doing the work. Default to a full analysis or design document for the requested phase. Ask which document is needed when ambiguous, and confirm where to deliver it (chat or an agreed project documentation location). Honor a request for a shorter answer or another format. Keep the completed document within the confirmed scope and use a concise chat handoff when delivering files.
 
-### Analysis document (`ANALYSIS.md`)
-
-```markdown
-# System Analysis
-
-## Background
-## Problem Statement
-## Business Objectives
-## Stakeholders and User Personas
-## Current System Analysis
-## Functional Requirements
-## Non-Functional Requirements
-## Constraints and Assumptions
-## Existing Solutions
-## Feasibility Analysis
-## Risk Analysis
-## Success Metrics
-## Acceptance Criteria
-## Conclusion
-```
-
-For a new system, document the existing business workflow or baseline. Define measurable success criteria and distinguish confirmed requirements, assumptions, and open decisions. Link evidence, affected users, and business rules to significant requirements. Compare viable options, including reuse or adapting the current approach, against comparable requirements, cost, feasibility, and risk.
-
-### Design document (`DESIGN.md`)
-
-```markdown
-# System Design
-
-## Design Objectives
-## Proposed Solution
-## Architecture Overview
-
-### System Context Diagram
-### Container Diagram
-### Component Diagram
-### Sequence Diagram
-### Data Flow Diagram
-### Entity Relationship Diagram
-
-## Domain Model
-## API Design
-## Database Design
-## Technology Selection
-## Alternative Approaches
-## Architecture Decisions and Tradeoffs
-## Security Design
-## Scalability and Performance
-## Reliability and Fault Tolerance
-## Observability
-## Deployment Architecture
-## Testing Strategy
-## Cost Estimation
-## Implementation Plan
-```
-
-Include applicable sections and select only the diagrams needed to answer design questions. Context and container views establish system boundaries. Component and sequence diagrams clarify responsibilities and interactions. Data flow, entity relationships, and state diagrams cover data ownership, relationships, and lifecycle. Use actual requirements and expected workload to reason about quality attributes. Trace critical requirements to design choices and observable verification. Record unresolved assumptions and revise the design after targeted experiments or implementation evidence.
+After confirmation, read [artifact templates](references/artifact-templates.md) for the requested document. Use the relevant sections and diagrams, including the smallest useful set of views needed to explain the design. If the user requests both analysis and design, deliver both. Link related records that already exist when they support the analysis.
 
 ## Engineering concerns
 
-Evaluate each concern that could affect the design. Convert material concerns into a design requirement, decision, measurable check, or documented open risk. Use the relevant specialist skill for deeper expertise.
+Use the following concerns to identify what could materially affect the design. Present only the concerns that influence the requested decision, together with necessary evidence, tradeoffs and open risks. Use specialist skills selectively for questions that need deeper expertise.
 
 | Concern | Design questions and evidence |
 | --- | --- |
@@ -118,7 +65,7 @@ Evaluate each concern that could affect the design. Convert material concerns in
 
 ## Architecture decision records (ADRs)
 
-For consequential decisions, use the project's ADR convention or a concise record linked from the design. Include:
+For consequential decisions that require a durable record within the agreed documentation scope, use the project's ADR convention or a concise record linked from the design. Include:
 
 - **Title, status, and date** — Proposed, accepted, or superseded. Identify the decision owner where relevant.
 - **Context and decision drivers** — Requirements, constraints, evidence, and why a decision is needed.
@@ -126,7 +73,7 @@ For consequential decisions, use the project's ADR convention or a concise recor
 - **Decision and rationale** — Chosen approach, supporting evidence, assumptions, and accepted tradeoffs.
 - **Consequences and verification** — Implementation and operational effects, how to validate the decision, and conditions that would justify revisiting it.
 
-Preserve superseded decisions and link to their successors when the rationale matters to future readers. Use focused experiment designs, threat models, test designs, and runbooks from the relevant specialist skills when the system's risks warrant them.
+Preserve superseded decisions and link to their successors when the rationale matters to future readers. Raise focused experiments, threat models, test designs, and runbooks as follow-up work when relevant, and deliver them when included in the request or agreed scope.
 
 ## Common concepts and choices
 

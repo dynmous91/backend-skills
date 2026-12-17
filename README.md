@@ -1,6 +1,6 @@
 # backend-skills
 
-Reusable Agent Skills for senior technical and business work. The collection covers investigation, systems analysis, design, review, operations, and professional communication. Each skill is a standalone `SKILL.md` in its own folder.
+Reusable Agent Skills for senior technical and business work. The collection covers investigation, systems analysis, design, review, operations, and professional communication. Each skill has a `SKILL.md` in its own folder, with optional supporting references.
 
 Start with [senior problem solving](engineering-agent-skills/senior-problem-solving/SKILL.md) for one entry point across the collection. It identifies which domains matter to the request, applies their relevant checks, and brings the findings together in one answer. Use the specialist skills directly when a task calls for deeper work in that domain.
 
@@ -10,7 +10,7 @@ Start with the problem, existing context, and requirements. Compare approaches a
 
 All fourteen skills use the same [operating workflow](engineering-agent-skills/senior-problem-solving/SKILL.md#shared-operating-workflow). They frame the request, establish evidence, choose an approach, verify the work, and report the result. Domain sections supply the specialized concepts and checks within that workflow.
 
-Substantial projects use the [analysis and design patterns](engineering-agent-skills/systems-analysis-design/SKILL.md#preferred-analysis-and-design-artifacts) to establish requirements, evaluate engineering concerns, and record architecture decisions before implementation. During execution, apply the relevant experiment, investigation, security, test design, or operational patterns. Capture the delivered implementation and reproducible evidence using [project documentation](engineering-agent-skills/project-documentation/SKILL.md).
+For standalone analysis or design requests, the skills ask the user to confirm scope and deliverables before proceeding. Full [analysis and design documents](engineering-agent-skills/systems-analysis-design/SKILL.md#preferred-analysis-and-design-artifacts) are the default within the confirmed scope. Use additional experiment, investigation, security, test design, operational, or documentation patterns when the requested work calls for them.
 
 | Skill | Use it for |
 | --- | --- |
