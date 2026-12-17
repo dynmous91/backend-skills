@@ -41,3 +41,7 @@ For a written decision, capture the agreement, rationale, owner, and next checkp
 Choose the format and channel from the audience's decision, access needs, and need to discuss or retain the result. Use the team's established medium when it serves that purpose. Select presentation, diagramming, or collaboration software once those needs are clear.
 
 **Research when needed.** Verify unfamiliar domain facts in primary sources and use the audience's approved terminology where available. For new reporting or facilitation formats, consult established guidance and adapt it to the audience and decision. Cite substantive evidence and disclose uncertainty in plain language.
+
+## Explain production ownership
+
+For an interview, résumé, project review, or client handoff, connect the relevant stack to one outcome the engineer actually owned. Explain the original constraint, the decision and tradeoff, the role of each relevant component, and how the change behaved in release and production. Support impact claims with verified measurements, such as p95 latency at comparable load, throughput at a stated error rate, recovery time, or operating cost per completed task. Record the baseline, time window, and workload when they matter. Describe a test result, estimate, or team outcome with its actual scope and attribution.

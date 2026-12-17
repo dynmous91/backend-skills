@@ -28,6 +28,8 @@ Apply this workflow whether the request is to explain, investigate, review, reco
 
 Use representative, approved data and record the revision, environment, setup, expected outcome, and observed result. Verify critical guarantees across the workflow, including deferred execution, retries, and downstream effects where applicable. Confirm defects through the actual user or service entry point where practical. Record business impact and reproducibility, prioritize with owners, and run targeted confirmation and regression checks after a fix. Investigate flaky checks and distinguish blocked or untested behavior from a pass.
 
+For API changes, check the relevant OpenAPI, Protobuf, or GraphQL contract and exercise representative existing clients alongside the new version. For messaging or deployment changes, verify duplicate delivery, worker interruption, mixed-version compatibility, and how rollback affects committed data. Measure user-facing latency and errors during representative concurrent jobs when contention could affect release readiness. Where release decisions rely on telemetry, verify that the expected trace, metric, or alert appears with useful identifiers and without sensitive payloads.
+
 Summarize coverage of critical risks, measured results, unresolved defects, and environment limitations. Recommend release, a limited rollout with safeguards, or a hold based on the agreed criteria. State who owns the remaining risk and what needs verification after deployment.
 
 ## Select tools and research when needed

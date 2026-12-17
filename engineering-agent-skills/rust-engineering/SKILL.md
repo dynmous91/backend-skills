@@ -53,4 +53,4 @@ Test fast, slow, and disconnected clients at representative concurrency. Measure
 
 Compare a small instance and any plausible alternatives using compute, egress, storage and upstream request costs. Start with the simplest deployment whose measured capacity and failure recovery meet the requirement, and state the trigger for scaling. Explain the recommended instance and monthly cost assumptions, the user-visible latency, and the limit at which additional capacity is needed.
 
-When library selection is in scope, compare the existing stack and candidates such as Axum on Tokio against the chosen protocol, runtime compatibility, deployability, maintenance, and measured resource use.
+When library selection is in scope, compare the existing stack, Axum on Tokio, and Actix Web where applicable. Evaluate middleware integration, extraction and error conventions, streaming and cancellation behavior, deployment, team familiarity, and measured latency and memory for your workload. Keep the same request mix, connection behavior, and hardware when comparing frameworks. [Axum documentation](https://docs.rs/axum/latest/axum/) · [Actix Web documentation](https://actix.rs/docs/)
