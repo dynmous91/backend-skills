@@ -5,39 +5,43 @@
 | Inputs | [REQUIREMENTS.md](REQUIREMENTS.md), [ANALYSIS.md](ANALYSIS.md) |
 | Status | Draft for review. Numbers are **proposed targets** or **estimates** unless marked measured. Nothing has been built or measured yet. |
 | Date | 2026-12-17 |
+| Revision | Revision 2: shared-nothing Rust nodes with Server-Sent Events. Replaces revision 1 (ingest service + Redis + WebSocket gateways, commit `cdef680`). Revision 1 is kept as the scale-out path in [Alternative Approaches](#alternative-approaches). |
 | Open decisions | OD-1 … OD-7 in [ANALYSIS.md § Conclusion](ANALYSIS.md#open-decisions). This design uses their recommended defaults. |
 
 ## Design Objectives
 
 1. **Truthful freshness.** A quotation is shown as `current` only when Coinjoss has continuous, live evidence from its exchange. This invariant matters more than raw speed (NFR-02).
 2. **Fast enough to follow the market.** Changes reach customers at p95 ≤ 1 s after Coinjoss receives them (proposed).
-3. **Failure isolation.** One exchange, one ingest replica, or one slow customer cannot degrade the others.
-4. **Cost that scales with customers, not trades.** Upstream trade bursts are absorbed. Customers receive conflated updates at a bounded cadence.
-5. **Small, operable footprint.** Few moving parts, stateless where possible, all state rebuildable from the exchanges in seconds.
+3. **Failure isolation.** One exchange, one exchange connection, one node, or one slow customer cannot degrade the others.
+4. **Cost that scales with customers, not trades.** Upstream trade bursts are absorbed. Customers receive small, conflated updates at a bounded cadence.
+5. **Fewest moving parts.** One stateless-to-operate service, no shared data store, all state rebuilt from the exchanges in seconds.
 
 ### Requirement traceability
 
 | Requirement | Design response | Verified by |
 | --- | --- | --- |
 | FR-01 aggregation (9 markets, config-driven) | Exchange adapters + market config ([Domain Model](#market-identifiers)) | Contract canary, AC-01 |
-| FR-02 unified quotation fields | Quote object ([API Design](#quote-object-shared-by-rest-and-stream)) | AC-01 |
-| FR-03 live updates + snapshot on subscribe | Stream gateway, conflated deltas, `snapshot` message | AC-01, AC-02, AC-07 |
+| FR-02 unified quotation fields | Quote object ([API Design](#quote-object-snapshot-form)) | AC-01 |
+| FR-03 live updates + snapshot on connect | SSE stream: `snapshot` then conflated `update` events | AC-01, AC-02, AC-07 |
 | FR-04 currency normalisation | Reference rate and conversion ([Domain Model](#reference-rate-and-conversion-fr-04)) | AC-03a/b |
 | FR-05 comparison | `comparison` block over `current` members only | AC-03a |
-| FR-06 freshness statuses | Status state machine, sync-key TTLs, store `TIME` | AC-04, AC-09, property tests |
-| FR-07 exchange availability and isolation | Per-exchange status, independent adapters, active-active ingest | AC-04 |
-| FR-08 recovery | Continuity checks, offset recover, REST reconcile, make-before-break | AC-05, AC-05b, AC-06 |
-| FR-09 operational visibility | Metrics, ops API, status-events export ([Observability](#observability)) | AC-08 |
+| FR-06 freshness statuses | Status state machine evaluated by each node's state task on its monotonic clock | AC-04, AC-09, property tests |
+| FR-07 exchange availability and isolation | Per-exchange status; independent, supervised adapter tasks; two connections per exchange | AC-04 |
+| FR-08 recovery | Continuity checks, offset recover, REST reconcile, make-before-break, staggered redundant connections | AC-05, AC-05b, AC-06 |
+| FR-09 operational visibility | Per-node metrics with fleet aggregation, ops API, status-event log ([Observability](#observability)) | AC-08 |
 
 ## Proposed Solution
 
-Three responsibilities, deployed as two services plus one managed data store:
+**One Rust service, the market node, deployed as 3 identical, independent instances behind a load balancer.** Nodes share nothing and never talk to each other. Each node:
 
-1. **Ingest service** (2 replicas, active-active). Contains one **exchange adapter** per exchange. Each adapter holds the WebSocket connections, keepalive, gap detection, REST reconciliation, and normalisation into a canonical `Quote`. Both replicas ingest everything independently, so losing one replica does not lose any feed.
-2. **Market state store** (managed Redis-compatible store). Holds the single authoritative state per market. All writes go through atomic server-side scripts that deduplicate by source version, keep versions monotonic, and compute freshness from **one clock**, the store's own `TIME`. It publishes every state change to an ordered stream.
-3. **Stream gateway** (N stateless replicas). Accepts customer WebSocket connections, sends a snapshot on subscribe, then pushes **conflated deltas** (default every 500 ms, only changed markets). It also serves the REST snapshot and the operator API.
+1. **Ingests every exchange itself.** One adapter per exchange (Indodax, Binance, Tokocrypto). Each adapter keeps **two redundant WebSocket connections** with staggered lifetimes, detects gaps, and reconciles over REST. Duplicate updates from the two connections are discarded by source version.
+2. **Owns the market state in memory.** A single state task holds the latest quote, status, and reason for every market. It evaluates freshness every second on the node's **monotonic clock** and computes the USDT/IDR reference rate and converted values.
+3. **Streams to its own customers over SSE.** On connect, a customer receives a full `snapshot`, then compact `update` events, at most one per 500 ms, containing only changed fields. Each update is encoded once and the same bytes are shared by all of the node's connections.
+4. **Serves REST and operator endpoints:** the REST snapshot, plus an operator API on an internal port.
 
-Freshness and availability are first-class data, not UI decoration. Every quote, exchange, and reference rate carries a `status` and a `reason`, and status changes are delivered over the same stream as price changes.
+Freshness and availability are first-class data, not UI decoration. Every quote, exchange, and reference rate carries a `status` and a `reason`, delivered on the same stream as prices.
+
+Prices across nodes converge because every node applies the same source versions. Nodes may disagree on a **status** for a few seconds while an exchange degrades, because each judges liveness independently. A customer only ever sees one node per connection, so their own view is consistent. A reconnect to another node always starts from a fresh snapshot.
 
 ## Architecture Overview
 
@@ -58,8 +62,8 @@ flowchart LR
     idx -- public trades, tickers --> sys
     bnb -- public trades, tickers --> sys
     tko -- public trades, tickers --> sys
-    cust -- subscribe / snapshot --> sys
-    sys -- live quotes + status --> cust
+    cust -- open stream / snapshot --> sys
+    sys -- live quotes + status (SSE) --> cust
     sys -- validate token --> idp
     ops -- dashboards, ops API, alerts --> sys
 ```
@@ -69,84 +73,93 @@ flowchart LR
 ```mermaid
 flowchart TB
     subgraph edge["Edge"]
-        waf["WAF + TLS load balancer<br/>(WebSocket capable)"]
+        waf["WAF + TLS load balancer<br/>HTTP/2, streaming responses, no buffering"]
     end
-    subgraph app["Application (private subnets)"]
-        gw["Stream gateway ×N<br/>Go · stateless<br/>WS stream, REST snapshot, ops API"]
-        ing1["Ingest replica A<br/>Go · adapters for 3 exchanges"]
-        ing2["Ingest replica B<br/>Go · adapters for 3 exchanges"]
-        redis[("Market state store<br/>managed Redis-compatible, primary + replica<br/>hashes · Lua merge · streams")]
+    subgraph az1["Availability zone A"]
+        n1["Market node 1<br/>Rust · ingest + state + SSE"]
+        n3["Market node 3<br/>Rust · ingest + state + SSE"]
+        nat1["NAT · egress IP A"]
+    end
+    subgraph az2["Availability zone B"]
+        n2["Market node 2<br/>Rust · ingest + state + SSE"]
+        nat2["NAT · egress IP B"]
     end
     subgraph obs["Observability"]
-        tel["Metrics · logs · traces<br/>(OpenTelemetry)"]
+        tel["Metrics · logs · traces<br/>(OpenTelemetry), fleet dashboards"]
     end
     ex["Exchanges<br/>Indodax · Binance · Tokocrypto"]
 
-    waf --> gw
-    gw <-->|XREAD market-updates, HGETALL snapshot| redis
-    ing1 -->|EVALSHA apply_quote / heartbeat / evaluate| redis
-    ing2 -->|EVALSHA ...| redis
-    ing1 <-->|WS + REST via NAT egress IP 1| ex
-    ing2 <-->|WS + REST via NAT egress IP 2| ex
-    gw --> tel
-    ing1 --> tel
-    ing2 --> tel
+    waf --> n1
+    waf --> n2
+    waf --> n3
+    n1 --> nat1
+    n3 --> nat1
+    n2 --> nat2
+    nat1 <-->|"2 WS per exchange per node + REST"| ex
+    nat2 <-->|"2 WS per exchange per node + REST"| ex
+    n1 --> tel
+    n2 --> tel
+    n3 --> tel
 ```
 
-### Component Diagram
+There are no arrows between nodes, and there is no shared store. This is the property the design relies on.
+
+### Component Diagram (inside one market node)
 
 ```mermaid
 flowchart LR
-    subgraph ING["Ingest service"]
+    subgraph ING["Ingest"]
         direction TB
-        A1["Indodax adapter<br/>Centrifugo protocol, offset recovery,<br/>client ping"]
-        A2["Binance adapter<br/>combined streams, trade id + ticker L cross-check,<br/>make-before-break 24 h"]
-        A3["Tokocrypto adapter<br/>Binance-compatible, own endpoints/config,<br/>miniTicker cross-check"]
+        A1["Indodax adapter<br/>2 conns, offset recovery, client ping"]
+        A2["Binance adapter<br/>2 conns, trade id + ticker L check,<br/>make-before-break 24 h"]
+        A3["Tokocrypto adapter<br/>2 conns, Binance-compatible,<br/>miniTicker check"]
+        R["Reconciler<br/>REST last trade, rate budget"]
         N["Normaliser<br/>symbol map, decimal parse, validation"]
-        R["Reconciler<br/>REST last-trade fetch, rate-limit budget"]
-        W["State writer<br/>Lua script client, retries"]
-        E["Freshness evaluator tick<br/>1 s, idempotent"]
-        A1 & A2 & A3 --> N --> W
+        A1 & A2 & A3 --> N
         A1 & A2 & A3 --> R --> N
-        E --> W
     end
-    subgraph GW["Stream gateway"]
-        direction TB
-        S["Update subscriber<br/>XREAD market-updates"]
-        M["In-memory market view<br/>latest version per market"]
-        C["Conflation ticker<br/>500 ms, shared frame encoding"]
-        H["Connection handler<br/>auth, subscribe, bounded send queue"]
-        API["REST: snapshot, markets, exchanges<br/>Ops API: feeds, events"]
-        S --> M --> C --> H
-        M --> API
+    subgraph ST["State"]
+        S["State task (single owner)<br/>dedupe by version, freshness every 1 s,<br/>reference rate, conversions"]
+        V["watch: Arc MarketView<br/>versioned"]
+        L["Status-event ring buffer<br/>+ structured log"]
+        S --> V
+        S --> L
     end
-    W -->|Redis| S
+    subgraph OUT["Delivery"]
+        C["Conflation task<br/>500 ms, encode once to Bytes"]
+        B["broadcast: Frame"]
+        H["SSE connection tasks<br/>auth, filter, write timeout"]
+        API["REST snapshot · ops API"]
+        C --> B --> H
+    end
+    N --> S
+    V --> C
+    V --> H
+    V --> API
+    L --> API
 ```
 
-### Sequence Diagram — normal update and customer connect
+### Sequence Diagram — customer connect and normal update
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant X as Binance WS
-    participant IA as Ingest A
-    participant IB as Ingest B
-    participant R as State store
-    participant G as Gateway
-    participant C as Customer
+    participant A as Binance adapter (conn 1 and 2)
+    participant S as State task
+    participant D as Conflation task
+    participant C as Customer (SSE)
 
-    C->>G: WS connect + token, subscribe(markets=*, convert=IDR)
-    G->>R: HGETALL snapshot (or local view if warm)
-    G-->>C: snapshot(seq=1, quotes, exchanges, rates)
-    X-->>IA: trade s=BTCIDR t=9001 p=1502000000
-    X-->>IB: trade {s:BTCIDR, t:9001, ...}
-    IA->>R: apply_quote(binance:BTC-IDR, v=9001, ...)
-    R-->>IA: applied, XADD market-updates
-    IB->>R: apply_quote(binance:BTC-IDR, v=9001, ...)
-    R-->>IB: duplicate (v ≤ stored) — no-op
-    R-->>G: XREAD → quote changed v=9001
-    Note over G: conflation tick (≤500 ms)
-    G-->>C: update(seq=2, quotes=[binance:BTC-IDR v9001])
+    C->>D: GET /v1/stream?markets=*&convert=IDR (Bearer or session cookie)
+    D-->>C: 200 text/event-stream, event snapshot (seq=1)
+    X-->>A: trade s=BTCIDR t=9001 p=1502000000 (conn 1)
+    X-->>A: same trade t=9001 (conn 2)
+    A->>S: quote binance:BTC-IDR v=9001
+    A->>S: quote binance:BTC-IDR v=9001
+    Note over S: second copy has v ≤ stored, dropped
+    S-->>D: watch updated (view version +1)
+    Note over D: tick, at most 500 ms later
+    D-->>C: event update (seq=2, binance:BTC-IDR p, v, t)
 ```
 
 ### Sequence Diagram — disruption, detection, and recovery (AC-04, AC-05, AC-06)
@@ -155,26 +168,22 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     participant X as Indodax WS
-    participant I as Ingest A and B
-    participant R as State store
-    participant G as Gateway
-    participant C as Customer
+    participant A as Indodax adapter (2 conns)
+    participant S as State task
+    participant C as Customer (SSE)
 
-    X--xI: messages stop (silent feed)
-    Note over I,R: sync keys sync:indodax:*:{A,B} expire after 5 s (no liveness evidence)
-    I->>R: evaluate() every 1 s (uses Redis TIME)
-    R-->>R: indodax markets: current → stale (reason=feed_silent), XADD
-    R-->>G: status change
-    G-->>C: update(status stale, last_update_time kept)
-    Note over R: 30 s without liveness
-    R-->>R: stale → unavailable (reason=feed_silent)
-    G-->>C: update(status unavailable)
-    I->>X: reconnect (exp. backoff + jitter, cap 15 s)
-    X-->>I: subscribe ok (offset), first messages
-    I->>X: REST /api/trades/btcidr (reconcile latest)
-    I->>R: apply_quote(max version), set sync keys (resynced)
-    R-->>R: unavailable → current (reason=recovered), XADD
-    G-->>C: update(status current, new timestamps)
+    X--xA: both connections go silent
+    Note over A,S: no liveness evidence on either connection
+    S->>S: 1 s evaluation, monotonic clock
+    Note over S: after 5 s → stale (reason feed_silent)
+    S-->>C: event update (indodax markets stale, last price and time kept)
+    Note over S: 30 s since last evidence → unavailable
+    S-->>C: event update (status unavailable)
+    A->>X: reconnect (exp. backoff + jitter, cap 15 s)
+    X-->>A: subscribe ok (offset), first messages
+    A->>X: REST /api/trades/btcidr (reconcile latest)
+    A->>S: quote (max version) + synced
+    S-->>C: event update (status current, reason recovered, new timestamps)
 ```
 
 ### Data Flow Diagram
@@ -183,34 +192,35 @@ sequenceDiagram
 flowchart LR
     raw["Raw exchange messages<br/>(venue formats, seconds/ms time)"]
     norm["Normalised Quote<br/>exchange, base, quote, price_type,<br/>price decimal, source_time, version"]
-    merge["Atomic merge<br/>dedupe by version,<br/>monotonic, Redis TIME"]
-    state["Market state<br/>quote + status + reason"]
+    merge["State task merge<br/>dedupe by version, monotonic"]
+    state["Market view<br/>quote + status + reason"]
     rate["Reference USDT/IDR<br/>median of current sources"]
     conv["Converted values<br/>for USDT-quoted markets"]
-    upd["market-updates stream<br/>(ordered, bounded)"]
-    frame["Customer frame<br/>conflated delta, seq"]
-    evt["status-events stream<br/>→ log store (90 d)"]
+    frame["SSE update<br/>compact delta, seq"]
+    evt["Status events<br/>ring buffer + log store (90 d)"]
 
     raw --> norm --> merge --> state
     state --> rate --> conv
-    state --> upd
-    conv --> upd
-    upd --> frame
+    state --> frame
+    conv --> frame
     merge --> evt
 ```
 
 Data rules applied along the flow:
 
 - Prices are parsed from exchange strings directly into exact decimals and transmitted as **strings**. They never pass through floating point.
-- `source_time` is kept in its original precision (Indodax: seconds). `received_at` uses Coinjoss time (store `TIME`, microseconds).
+- `source_time` keeps its original precision (Indodax: seconds). `received_at` is the node's wall-clock time when the message arrived. Wall-clock time is used for **display only**. All freshness decisions use the node's monotonic clock (`Instant`), so a wall-clock step cannot make a stale price look current.
 - Normalisation rejects non-positive prices, unknown symbols, and schema violations. A rejection increments a metric, is logged, and does **not** advance the market's version.
 - Converted values are derived. They never overwrite the original quotation.
 
 ### Entity Relationship Diagram
 
+Logical model held in memory by each node. Nothing is persisted except status events, which go to the log store.
+
 ```mermaid
 erDiagram
     EXCHANGE ||--o{ MARKET : lists
+    EXCHANGE ||--|{ FEED_CONNECTION : "keeps 2"
     MARKET ||--o| QUOTE : "has latest"
     EXCHANGE ||--|| FEED_STATUS : "has"
     QUOTE ||--o| CONVERTED_VALUE : "may derive"
@@ -222,6 +232,14 @@ erDiagram
         string id PK "indodax, binance, tokocrypto"
         string name
         bool enabled
+    }
+    FEED_CONNECTION {
+        string id PK "binance-1, binance-2"
+        string exchange_id FK
+        string state "connecting, syncing, synced, cooldown"
+        instant last_evidence_at
+        timestamp opened_at
+        timestamp planned_rollover_at
     }
     MARKET {
         string id PK "binance:BTC-IDR"
@@ -246,8 +264,7 @@ erDiagram
         string exchange_id PK
         string status
         string reason
-        timestamp last_message_at
-        int connected_replicas
+        int synced_connections
         timestamp status_since
     }
     REFERENCE_RATE {
@@ -267,8 +284,9 @@ erDiagram
         string status
     }
     STATUS_EVENT {
-        string id PK "stream id"
-        string scope "market, exchange, rate"
+        string id PK "node id + sequence"
+        string node_id
+        string scope "market, exchange, rate, connection"
         string scope_id
         string from_status
         string to_status
@@ -295,37 +313,39 @@ Customer-facing status has exactly three values. The `reason` field carries the 
 
 ```mermaid
 stateDiagram-v2
-    [*] --> unavailable: startup (reason=initializing)
-    unavailable --> current: synced (first confirmed quote + liveness)
-    current --> stale: no liveness evidence > 5 s (feed_silent)<br/>or gap detected (gap_detected)<br/>or disconnected with no synced replica (disconnected)
+    [*] --> unavailable: node start (reason=initializing)
+    unavailable --> current: a connection is synced (first confirmed quote + liveness)
+    current --> stale: no synced connection with evidence in last 5 s<br/>(feed_silent, gap_detected, disconnected)
     stale --> current: resync complete (recovered)
-    stale --> unavailable: no liveness > 30 s total<br/>or market halted / delisted (market_halted)
+    stale --> unavailable: 30 s since last evidence<br/>or market halted / delisted (market_halted)
     unavailable --> current: resync complete (recovered)
     current --> unavailable: market halted / disabled by config
 ```
 
 Definitions (proposed thresholds, configurable per exchange after experiment E-1):
 
-- **Liveness evidence** (per exchange, per replica): any data message, a venue ticker tick (Binance `@ticker` 1 s, Tokocrypto `@miniTicker` 1 s), or for Indodax a successful client ping round-trip plus a channel message or summary tick (cadence to verify). Evidence refreshes `sync:<market>:<replica>` with a **5 s TTL**, but only while that replica's view of the market is **synced** (no unresolved gap).
-- **Synced**: the adapter has a continuous sequence since its last reconciliation. Its latest applied version is ≥ the version from the latest REST reconciliation.
-- **Market status** = `current` if any replica's sync key exists. Otherwise `stale`, until 30 s have passed since the last liveness evidence (`last_synced_at`), then `unavailable`. Silence therefore shows as stale within about 6.5 s and as unavailable at 30 s, matching AC-04.
-- **Exchange status** = the worst of its markets' statuses, with reason. `connected_replicas` is reported to operators separately.
+- **Liveness evidence** (per connection): any data message, a venue ticker tick (Binance `@ticker` 1 s, Tokocrypto `@miniTicker` 1 s), or for Indodax a successful client ping round-trip plus a channel message or summary tick (cadence to verify). Each piece of evidence updates the connection's `last_evidence_at` (monotonic).
+- **Synced connection:** the connection has a continuous sequence since its last reconciliation, and its latest applied version is ≥ the version from the latest REST reconciliation.
+- **Market status** = `current` if at least one of the exchange's two connections is synced and has `last_evidence_at` within 5 s. Otherwise `stale`, until 30 s have passed since the most recent evidence on any connection, then `unavailable`. Silence shows as stale within about 6.5 s (5 s window + ≤ 1 s evaluation + ≤ 0.5 s delivery) and as unavailable at 30 s, matching AC-04.
+- **Exchange status** = the worst of its markets' statuses, with reason. `synced_connections` (0, 1, or 2) is reported to operators.
 - **Last trade age** is *not* a status input. A quiet market stays `current` while its feed is live (AC-09).
 
 ### Continuity and gap detection per exchange
 
-| Exchange | Primary stream | Continuity check | Gap/resync action |
+| Exchange | Streams per connection | Continuity check | Gap/resync action |
 | --- | --- | --- | --- |
-| Binance | `<sym>@trade` + `<sym>@ticker` on one combined connection | Ticker `L` (last trade id) each second must be ≤ last applied trade id within 2 s. Trade-id contiguity `t == last+1` is an extra check if E-1 confirms ids are contiguous per symbol. | Drop the sync key for this replica. REST `GET /api/v3/trades?symbol=…&limit=1`, apply, then resume. |
+| Binance | `<sym>@trade` + `<sym>@ticker` for 3 symbols on one combined connection | Ticker `L` (last trade id) each second must be ≤ last applied trade id within 2 s. Trade-id contiguity `t == last+1` is an extra check if E-1 confirms ids are contiguous per symbol. | Mark that connection unsynced. REST `GET /api/v3/trades?symbol=…&limit=1`, apply, then resume. |
 | Tokocrypto | `<sym>@trade` + `<sym>@miniTicker` | `miniTicker.c` (close = last price) must equal the last applied price within 2 s. miniTicker has no trade id. | REST `GET https://www.tokocrypto.site/api/v3/trades?symbol=…&limit=1`, apply |
 | Indodax | `market:trade-activity-<pair>` + `market:summary-24h` | Per-channel `offset` must increase by exactly 1. The trade row sequence number must increase. | Resubscribe with `recover:true, offset:<last>`. If recovery fails or the offset is too old, REST `GET /api/trades/<pair>`, then apply the max. |
 | All | — | Periodic reconciliation every 30 s per market compares the REST latest trade with state | A mismatch older than 2 s is treated as a gap. Metric `reconcile_mismatch_total`. |
 
-Forced and scheduled disconnects:
+Redundant connections and forced disconnects:
 
-- **Binance/Tokocrypto 24 h lifetime and `serverShutdown`:** make-before-break. At about 23 h 50 m, or when `serverShutdown` arrives, open a new connection and subscribe. Switch once every stream has delivered a message, then close the old one. The overlap is deduplicated by version, so quotes stay `current` (AC-05b).
+- Each exchange has **two connections in the same node** that subscribe to the same streams. The state task drops the duplicate update by version, so either connection alone keeps the market `current`.
+- **Staggered lifetimes:** the second connection opens about 12 h after the first, so the Binance and Tokocrypto 24 h rollovers never coincide.
+- **Make-before-break** on each rollover or `serverShutdown`: open the replacement, wait until every stream has delivered a message, then close the old connection.
 - **Indodax rebalancing:** reconnect if the close reason's `reconnect` flag allows it, then recover by offset.
-- Because the other replica is still synced, a single replica's reconnect does **not** make anything stale. Customers see staleness only when *both* replicas lose liveness, which normally means the exchange itself is affected.
+- Customers see staleness only when **both** connections of a node lose liveness. That normally means the exchange, or the node's network path, is affected.
 
 ### Reference rate and conversion (FR-04)
 
@@ -336,13 +356,15 @@ Forced and scheduled disconnects:
 
 ### Comparison (FR-05)
 
-The gateway does not compute "best price" for customers on the server. It provides groups (`asset`, `price_type`, `currency`) and the status of each member. The API includes a helper `comparison` block per group with `min`, `max`, and `spread` computed **only over `current` members**, plus a `members_excluded` list with reasons, so clients never claim that a stale price is the best.
+The node does not tell customers which exchange is "best". It provides groups (`asset`, `price_type`, `currency`) and the status of each member. A helper `comparison` block per group gives `min`, `max`, and `spread` computed **only over `current` members**, plus a `members_excluded` list with reasons, so clients never claim that a stale price is the best.
 
 ## API Design
 
-Versioned public API under `/v1`; operator API under `/ops/v1` on an internal listener. `<api-host>` is a placeholder.
+Versioned public API under `/v1`. Operator API under `/ops/v1` on a separate internal port. `<api-host>` is a placeholder.
 
-### Quote object (shared by REST and stream)
+### Quote object (snapshot form)
+
+The snapshot and REST responses carry full quote objects:
 
 ```json
 {
@@ -383,59 +405,77 @@ USDT-quoted example with conversion:
 
 The figures are illustrative only. Converted values are rounded to the target currency's tick (IDR: 1), with half-even rounding, documented in the contract.
 
-### WebSocket stream `wss://<api-host>/v1/stream`
+### Compact update form
 
-| Direction | Message | Purpose |
+Updates carry only the fields that changed, keyed by market. Static fields (exchange, base, quote, price type) come from the snapshot. This keeps update events small without needing stream compression (see [Scalability and Performance](#scalability-and-performance)).
+
+```json
+{"seq":42,"q":{"binance:BTC-IDR":{"p":"1502000000","v":902341177,"t":1797490805123},
+               "indodax:BTC-IDR":{"s":"stale","r":"feed_silent"}},
+ "x":{"indodax":{"s":"stale","r":"feed_silent"}},
+ "c":{"binance:BTC-USDT":{"cv":"1501890874","rv":"16245"}}}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `p`, `v`, `t` | price, version, source time (epoch ms; Indodax values end in `000`) |
+| `s`, `r` | status, reason (present only when changed) |
+| `x` | exchange status changes |
+| `c` | converted value `cv` and rate value `rv` changes |
+
+### SSE stream `GET https://<api-host>/v1/stream`
+
+| Request | Details |
+| --- | --- |
+| Query | `markets=*` or a comma-separated list (max 50); `convert=IDR` |
+| Authentication | Mobile and fetch-based web clients: `Authorization: Bearer <token>`. Browser `EventSource`: HttpOnly, `SameSite` session cookie, because `EventSource` cannot set headers. **Never** a token in the query string. Authentication and authorisation complete **before** response headers are sent; failures return `401`/`403` as normal HTTP responses. |
+| Response | `200`, `Content-Type: text/event-stream`, `Cache-Control: no-store`, `X-Accel-Buffering: no` |
+
+| SSE event | Data | Purpose |
 | --- | --- | --- |
-| C→S | `{"op":"subscribe","markets":["*"],"convert":"IDR"}` | Subscribe to all or listed markets. Replaces the previous subscription. |
-| C→S | `{"op":"resync"}` | Ask for a fresh snapshot (client detected a `seq` gap) |
-| S→C | `{"type":"snapshot","seq":1,"server_time":…,"quotes":[…],"exchanges":[…],"rates":[…]}` | Full state after subscribe or resync (AC-01) |
-| S→C | `{"type":"update","seq":n,"quotes":[…changed],"exchanges":[…changed],"rates":[…changed]}` | Conflated delta, at most one per 500 ms per connection |
-| S→C | `{"type":"heartbeat","seq":n,"server_time":…}` | Sent when there has been no update for 5 s |
-| S→C | `{"type":"reconnect","reason":"deploy","retry_after_ms":…}` | Graceful drain with jittered reconnect |
-| S→C | `{"type":"error","code":"…","message":"…"}` | Subscription limit, bad request, auth expiry |
+| `snapshot` | Full state: `seq`, `server_time`, `quotes`, `exchanges`, `rates`, `comparison` | First event on every stream, and again after the connection lags (AC-01) |
+| `update` | Compact delta (above) | At most one per 500 ms, only when something changed |
+| `heartbeat` | `{"seq":n,"server_time":…}` | Sent when no update for 5 s. A named event (not an SSE comment), so client code can observe it. |
+| `reconnect` | `{"reason":"deploy","retry_after_ms":…}` | Graceful drain: the client reconnects after the given jittered delay |
+| `error` | `{"code":"auth_expired" or …}` | Terminal: sent before the server closes the stream |
+
+The stream also sends `retry: 2000` once, so native `EventSource` waits about 2 s before reconnecting.
 
 Client contract rules (to publish to client teams):
 
-1. `seq` increases by exactly 1 per frame on a connection. On a jump, send `resync`.
-2. Within a market, `version` never decreases. Ignore any older version.
-3. **Client-side freshness:** if no frame arrives for 10 s, mark every quote `stale` locally and reconnect. This protects the customer when *their own* connection dies silently, which the server cannot report.
-4. Reconnect with exponential backoff (0.5 s → 30 s cap) and full jitter. Each reconnect starts with a snapshot.
-5. Pause the subscription when the app is backgrounded (cost lever R-6).
+1. **Every (re)connect restarts from `snapshot`.** The server keeps no replay window, does not set SSE `id:` fields, and does not honour `Last-Event-ID`. A snapshot replaces all client state, including when the client lands on a different node.
+2. Within one stream, `seq` increases by 1 per event, and a market's `version` never decreases.
+3. **Client-side freshness:** if no event arrives for 10 s, mark every quote `stale` locally and reconnect. This protects the customer when *their own* connection dies silently, which the server cannot report.
+4. Reconnect with exponential backoff (0.5 s → 30 s cap) and full jitter, honouring `reconnect.retry_after_ms`.
+5. Changing the market selection means opening a new stream and closing the old one.
+6. Close the stream when the app is backgrounded, and reopen it on foreground (cost lever R-6).
 
 ### REST
 
 | Method and path | Response | Caching |
 | --- | --- | --- |
-| `GET /v1/snapshot?markets=*&convert=IDR` | Same body as the stream snapshot | `Cache-Control: max-age=1` (CDN-friendly) |
+| `GET /v1/snapshot?markets=*&convert=IDR` | Same body as the `snapshot` event | `Cache-Control: max-age=1` (CDN-friendly) |
 | `GET /v1/markets` | Enabled markets and venue metadata | 60 s |
 | `GET /v1/exchanges` | Exchange status objects | 1 s |
-| `GET /ops/v1/feeds` | Per exchange and replica: connection state, last message age, gaps, resyncs, rate-limit state, egress IP | none; internal + SSO |
-| `GET /ops/v1/events?scope=exchange&id=indodax&since=…` | Status transition history with reasons | none; internal |
+| `GET /ops/v1/feeds` (internal port) | This node: per exchange and connection, state, last evidence age, gaps, resyncs, rate-limit state, egress IP | none; internal + SSO |
+| `GET /ops/v1/events?scope=exchange&id=indodax&since=…` (internal port) | This node's recent status transitions (ring buffer). Fleet history is in the log store. | none; internal |
 
-Errors use `application/problem+json`. Breaking changes require `/v2`. Additive fields are allowed in `/v1`, and clients must ignore unknown fields.
+Errors use `application/problem+json`. Breaking changes require `/v2`. Additive fields are allowed in `/v1`, and clients must ignore unknown fields and events.
 
 ## Database Design
 
-No relational database is needed. Release 1 has no durable business records: quotes are ephemeral and rebuildable from exchanges, and history analytics are out of scope (C-1). The state store is a managed Redis-compatible service (primary + replica, Multi-AZ).
+There is **no database and no shared store**. Release 1 has no durable business records: quotes are ephemeral and rebuildable from exchanges in seconds, and history analytics are out of scope (C-1).
 
-| Key / structure | Type | Content | Writer | TTL / bound |
-| --- | --- | --- | --- | --- |
-| `q:<market>` | Hash | Quote fields + `status`, `reason`, `status_since`, `last_synced_at` | Lua `apply_quote`, `evaluate` | none |
-| `sync:<market>:<replica>` | String | `1` | Lua `heartbeat` (only while synced) | **5 s** (the liveness window) |
-| `x:<exchange>` | Hash | Feed status, `last_message_at`, `connected_replicas` | Lua `heartbeat`, `evaluate` | none |
-| `rate:USDT-IDR` | Hash | value, method, inputs, computed_at, status | Lua `evaluate` | none |
-| `market-updates` | Stream | Changed entity ids + versions (gateway reads the hashes) | Lua scripts | `MAXLEN ~ 10000` |
-| `status-events` | Stream | from, to, reason, at, scope | Lua scripts | `MAXLEN ~ 100000`; exported to log store |
-| `cfg:version` | String | Config version in use | Deploy | none |
+In-memory structures per node:
 
-Script semantics (atomic, single-threaded in the store):
+| Structure | Owner | Content | Bound |
+| --- | --- | --- | --- |
+| `MarketView` (published as `Arc` through `watch`) | State task | All quotes, statuses, exchange statuses, rate, conversions, view version | 9 markets |
+| Connection table | Each adapter | `FEED_CONNECTION` rows, `last_evidence_at` (monotonic) | 2 per exchange |
+| Status-event ring buffer | State task | Last 10,000 transitions on this node | Fixed size; older events only in the log store |
+| Configuration | Loaded at start, hot-reloadable | Exchanges, symbol maps, thresholds, budgets | — |
 
-- `apply_quote(market, version, price, source_time, replica)`: if `version > q.version`, write it, set `received_at = TIME`, and `XADD market-updates`. Otherwise do nothing. The result is idempotent across replicas and retries.
-- `heartbeat(market, replica, synced)`: if synced, `SET sync:<market>:<replica> 1 PX 5000`. Always update `x:<exchange>.last_message_at = TIME`.
-- `evaluate()` (called each second by every ingest replica, so duplicate calls are harmless): for each market, derive status from the existence of sync keys and `TIME`. Write the transition, then `XADD market-updates` and `status-events` only on change. Recompute the reference rate and converted statuses.
-
-Using the store's `TIME` as the only clock for freshness removes node clock skew from freshness decisions (R-10).
+Status events are also written as structured log records and kept 90 days in the log store. That is the fleet-wide history operators query (AC-08).
 
 ## Quality Attributes and Measurable Targets
 
@@ -443,41 +483,77 @@ Targets are copied from ANALYSIS (proposed). This table records how the design m
 
 | Requirement or outcome | Metric and unit | Baseline or assumption | Target or budget | Workload or time window | Measurement method | Evidence status |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-02 update latency | receive → frame sent (s) | Budget: merge ≤ 5 ms + stream read ≤ 10 ms + conflation ≤ 500 ms + send ≤ 50 ms | p95 ≤ 1.0 s, p99 ≤ 2.0 s | 10k conns, 5 min | Gateway histogram `update_delivery_seconds` | Estimate; planned E-2 |
-| End-to-end latency | source_time → frame sent (s) | Upstream network roughly 0.02–0.1 s (to verify) | p95 ≤ 2.0 s | 1 h | Histogram per exchange | Proposed; planned E-1 |
-| NFR-02 | `current` quotes with no sync key | Enforced by construction (status derived from sync keys) | 0 | continuous | Audit metric `freshness_violation_total` | Proposed; property test |
-| AC-04 detection | last evidence → customer sees `stale` (s) | 5 s TTL + ≤ 1 s evaluate + ≤ 0.5 s conflation | ≤ 10 s | per incident | Fault injection | Estimate (≈ 6.5 s worst case) |
+| AC-02 update latency | receive → event written (s) | Budget: state merge ≤ 1 ms + conflation ≤ 500 ms + write ≤ 50 ms; no network hop inside the platform | p95 ≤ 1.0 s, p99 ≤ 2.0 s | 10k conns, 5 min | Node histogram `update_delivery_seconds` | Estimate; planned E-2 |
+| End-to-end latency | source_time → event written (s) | Upstream network roughly 0.02–0.1 s (to verify) | p95 ≤ 2.0 s | 1 h | Histogram per exchange | Proposed; planned E-1 |
+| NFR-02 | `current` quotes with no synced, live connection | Enforced by construction (status derived only from connection evidence) | 0 | continuous | Audit metric `freshness_violation_total` | Proposed; property test |
+| AC-04 detection | last evidence → customer sees `stale` (s) | 5 s window + ≤ 1 s evaluation + ≤ 0.5 s conflation | ≤ 10 s | per incident | Fault injection | Estimate (≈ 6.5 s worst case) |
 | AC-06 recovery | exchange healthy → `current` (s) | backoff cap 15 s + REST ≤ 2 s + first message | p95 ≤ 30 s | per incident | Fault injection, incident timeline | Estimate |
+| Cross-node status divergence | time two nodes disagree on a market's status (s) | Independent evaluation | p95 ≤ 5 s | per incident | Compare per-node status-event timestamps | Proposed; observed in chaos tests |
 | AC-07 capacity | connections at p95 ≤ 1 s | A-3 | 10k sustained, 20k test | 1 h soak | Load test E-2 | Proposed; planned |
-| Gateway efficiency | connections per vCPU at target | Go, shared frame encoding | ≥ 5k conns/vCPU (to verify) | E-2 | Load test | Estimate |
+| Node efficiency | SSE connections per vCPU at target | Rust (Tokio), shared `Bytes` frames | ≥ 5k conns/vCPU (to verify) | E-2 | Load test | Estimate |
 | Cost | USD per connected-customer-hour | See Cost Estimation | Track; finance sets budget | monthly | Bill ÷ connection-hours | Estimate |
-| NFR-10 | 418 bans | Backoff + budgets | 0 / month | monthly | Adapter metrics | Proposed |
+| NFR-10 | 418 bans | Backoff + per-IP budgets | 0 / month | monthly | Adapter metrics | Proposed |
 
 ## Technology Selection
 
-Capabilities required by the design: many long-lived WebSocket connections with low memory per connection; precise timers; exact decimals; an atomic compare-and-set store with a single clock and an ordered change stream; and managed operation by a small team.
+Capabilities required by the design: many long-lived HTTP streaming connections with low memory per connection; precise monotonic timers; exact decimals; single-owner in-memory state; and simple operation by a small team.
 
 | Capability | Recommended | Alternatives considered | Why / main tradeoff |
 | --- | --- | --- | --- |
-| Service language (ingest + gateway) | **Go** | Node.js/TypeScript; Rust | Go's goroutine-per-connection model handles tens of thousands of WebSockets per node with predictable memory, compiles to a single static binary, and is widely hired. Node.js is viable (I/O-bound) but its single-threaded JSON encoding at fan-out needs more replicas. Rust gives the best efficiency but has higher delivery cost for this workload size. **Revisit if the team is TypeScript-only** (A-6): the architecture is unchanged. |
-| Decimal arithmetic | `shopspring/decimal` (Go) or equivalent | float64 (rejected) | Exactness for IDR values above 10⁹ and USDT conversions |
-| State + ordering + liveness TTLs | **Managed Redis-compatible store** (for example, ElastiCache for Valkey/Redis) | NATS JetStream; Kafka; in-process state with leader election | One component gives atomic Lua merges, TTL-based liveness, `TIME`, hashes for snapshot, and streams for ordered fan-in. Kafka adds durability and operations that a 9-market, ephemeral workload does not need. NATS is a good fan-out bus but would still need a state/CAS store. Tradeoff: the store is a critical dependency (mitigated by Multi-AZ failover and fast rebuild). |
-| Customer transport | **WebSocket** | Server-Sent Events (SSE); long polling | Bidirectional subscribe/resync control in-band; ubiquitous in mobile and crypto clients. SSE is simpler for one-way push with built-in resume, but subscription changes need side requests and mobile SDK support varies. Long polling rejected (cost, latency). |
-| Wire format | **JSON**, decimal strings | Protobuf/MessagePack | Debuggable and browser-native. Frame size is controlled by deltas and compression. Revisit if E-2 shows egress dominates cost beyond budget. |
-| Compute platform (reference AWS, A-5) | **Containers on a managed orchestrator** (for example, ECS on Fargate) behind an ALB with WAF | EKS; VMs | Lowest operational burden for 2 services. EKS is justified only if Coinjoss already runs Kubernetes. |
-| Telemetry | **OpenTelemetry** SDK → managed metrics/logs backend | Vendor-specific agents | Backend-neutral; the team picks Prometheus/Grafana or CloudWatch |
-| Exchange client libraries | Own thin adapters (`gorilla/websocket` or `coder/websocket`) | CCXT | Freshness and gap semantics must be explicit and owned (ANALYSIS § Existing Solutions) |
+| Service language | **Rust** on the Tokio async runtime | Go; Node.js/TypeScript | Chosen by the requester (D-8). Lowest memory per connection, no garbage-collection pauses (tighter p99), zero-copy sharing of one encoded event across all connections, and `serde`-typed parsing that rejects exchange schema changes at the boundary. Rust's efficiency is what lets one node do ingest, state, and fan-out (D-3). Main tradeoff: slower delivery and harder hiring if the team is new to async Rust. |
+| Customer transport | **Server-Sent Events** (D-9) | WebSocket; long polling | The stream is one-way: the customer chooses markets once, then only receives. SSE is plain HTTP, so it goes through the existing load balancer, WAF, and HTTP/2 multiplexing, and needs no protocol upgrade. Native browser `EventSource` reconnects automatically. Tradeoffs: `EventSource` cannot send headers (cookie auth on web); iOS has no built-in SSE client. WebSocket remains the choice if bidirectional features (for example, alerts or trading) enter scope. |
+| HTTP server | `axum` (`axum::response::sse`), `tower` middleware for auth, limits, timeouts | `actix-web` | Tokio-native; one router for SSE, REST, and the ops API |
+| Exchange clients | `tokio-tungstenite` with `rustls`; `reqwest` (rustls) for REST | Unified exchange libraries (CCXT) | Thin, owned adapters. Indodax's Centrifugo-style protocol needs only connect, subscribe, ping, and recover commands, implemented directly as JSON over WebSocket. |
+| Serialization | `serde` / `serde_json`; one typed enum per exchange message family | Untyped `serde_json::Value` | Unknown or malformed messages fail parsing, are counted, and never advance a market version |
+| Decimal arithmetic | `rust_decimal` (28 significant digits), serialized as strings | `f64` (rejected) | Exactness for IDR values above 10⁹ and USDT conversions |
+| State | **In-process, single-owner task** publishing `Arc` snapshots via `tokio::sync::watch` | Shared Redis-compatible store (revision 1) | No network hop, no shared clock, no extra managed service. Tradeoff: nodes evaluate status independently (bounded divergence, measured). |
+| Wire format | Snapshot: full JSON. Updates: **compact JSON deltas** | Protobuf/MessagePack; stream compression | Debuggable and browser-native. Compact deltas meet the egress plan without compression. Binary encoding only if E-2 shows egress over budget. |
+| Telemetry | `tracing` + `tracing-opentelemetry`, OpenTelemetry metrics → managed backend | `metrics` + Prometheus exporter | Backend-neutral; the team picks Prometheus/Grafana or CloudWatch |
+| Compute platform (reference AWS, A-5) | **Containers on a managed orchestrator** (for example, ECS on Fargate) behind an ALB with WAF | EKS; VMs | Lowest operational burden for one service. EKS is justified only if Coinjoss already runs Kubernetes. |
+
+### Rust implementation guidance
+
+These are design constraints for the implementing team, not optional style.
+
+**Delivery concurrency model**
+
+```mermaid
+flowchart LR
+    st["State task<br/>single owner of market state"]
+    view["watch channel of Arc MarketView<br/>latest state, versioned"]
+    tick["Conflation task<br/>interval 500 ms, MissedTickBehavior::Skip"]
+    bc["broadcast channel of Frame<br/>Frame = Bytes, small capacity"]
+    c1["SSE connection task 1<br/>filter, write timeout"]
+    cn["SSE connection task N"]
+    st --> view --> tick --> bc
+    bc --> c1
+    bc --> cn
+    view -. "on Lagged: build snapshot" .-> c1
+```
+
+- **One encoding, shared by all.** The conflation task encodes each `update` event once, already in SSE wire format, into `bytes::Bytes`, and broadcasts it. Cloning `Bytes` only increments a reference count, so 10k connections share one buffer. Connections subscribed to a subset of markets get a per-tick filtered encoding, cached per distinct subscription set.
+- **Slow consumers use broadcast lag semantics.** A connection that falls behind gets `RecvError::Lagged`. It then writes a fresh `snapshot` built from the `watch` view instead of the missed events. Each write has a timeout. A connection that keeps timing out is closed. No per-connection unbounded queue exists anywhere.
+- **Disconnects release everything.** When the client goes away, the connection task ends and drops its broadcast receiver. No upstream work is tied to a customer connection.
+- **No lock is held across `.await`.** Shared state is published as `Arc` snapshots through `watch` (copy-on-write), not behind a `Mutex`.
+- **Graceful drain:** a `CancellationToken` tree (`tokio-util`). On shutdown the node stops accepting, sends `reconnect` with jitter to every stream, waits for a drain deadline, then exits.
+
+**Ingest and state concurrency model**
+
+- One supervised task per exchange connection, in a `JoinSet`. A failing connection task is restarted with backoff. It never affects other connections or exchanges (FR-07).
+- Adapters send normalised quotes and liveness evidence to the state task. Quotes go through a per-market latest-value slot, so a burst of trades collapses to the newest. Evidence and gap/resync signals go through a small bounded channel. The state task is the only writer of market state.
+- The 1 s freshness evaluation uses `tokio::time::interval` with `MissedTickBehavior::Skip` and `Instant`, never wall-clock time.
+- There is no CPU-heavy or blocking work on the runtime. If any appears (for example, large REST bodies), it goes to `spawn_blocking`.
 
 ## Alternative Approaches
 
 | Alternative | Description | Why not chosen |
 | --- | --- | --- |
-| REST polling backend | Poll exchanges every 1–2 s; push changes | Freshness limited by the poll interval; Indodax 180 req/min caps the rate; higher ban risk; no continuity evidence |
-| Single ingest instance | One process per exchange, restart on failure | Each restart or 24 h reconnect becomes a visible stale period; fails the AC-05b design goal |
-| Leader-elected ingest (active-passive) | One replica ingests; the other takes over on lease loss | Failover time adds to detection; lease logic is more complex than idempotent active-active merges |
-| Kafka-based pipeline | Ingest → Kafka → stream processor → gateways | Durable log and replay are not required (no history in scope); more cost and operations |
-| Per-client unconflated push | Forward every trade to every client | Egress and CPU scale with trade bursts × clients; slow clients cause backpressure; no benefit to humans viewing prices |
-| Server-computed "best exchange" | Server tells clients which is cheapest | Hides status nuance; kept as a helper `comparison` block computed only over `current` members |
+| **Revision 1: ingest service + shared Redis-compatible store + WebSocket gateways** | Two ingest replicas write to Redis via Lua; gateways read a Redis stream and fan out | Three components and a shared critical dependency, plus an extra network hop, for a 9-market workload that one Rust process handles. **Kept as the scale-out path:** adopt it when the fleet passes about 20 nodes (exchange connection and REST budgets, see [Scalability](#ingest-load-grows-with-nodes)) or if the business requires every customer to see the identical status at the same instant. |
+| WebSocket transport | Bidirectional stream | No client-to-server messaging is needed. Upgrade handling, and compression maturity in Rust crates, add risk for no benefit. Revisit when bidirectional features enter scope. |
+| Stream compression (gzip/Brotli over SSE) | Compress the event stream | Generic HTTP compression buffers events unless flushed per event. `tower-http`'s default predicate skips `text/event-stream` (verify for the chosen version). Per-connection compression contexts also cost memory (zlib defaults are about 256 KB per stream) and defeat shared-buffer encoding. Compact deltas meet the plan instead. Re-test in E-2 only if egress exceeds budget. |
+| REST polling backend | Poll exchanges every 1–2 s; push changes | Freshness limited by the poll interval; Indodax 180 req/min caps the rate; no continuity evidence |
+| One connection per exchange per node | Rely on a single connection | Every 24 h rollover or network blip becomes a visible stale period on that node; fails the AC-05b goal |
+| Per-client unconflated push | Forward every trade to every client | Egress and CPU scale with trade bursts × clients; no benefit to humans viewing prices |
 
 ## Architecture Decisions and Tradeoffs
 
@@ -485,11 +561,14 @@ Capabilities required by the design: many long-lived WebSocket connections with 
 | --- | --- | --- | --- | --- |
 | D-1 | Latest traded price is the release 1 price definition | Proposed (OD-1) | Only definition with uniform sequencing on all three exchanges | Revisit if traders need bid/ask; needs depth-based adapters for Tokocrypto/Indodax |
 | D-2 | Freshness comes from feed liveness + continuity, not trade age | Proposed | Avoids false stale on quiet markets; enforces the NFR-02 invariant | Thresholds need E-1 data, especially Indodax |
-| D-3 | Active-active ingest with version-based idempotent merge | Proposed | Hides single-replica reconnects from customers; no leader election | Doubles upstream connections (well within limits) |
-| D-4 | The state store's `TIME` is the only freshness clock | Proposed | Removes clock skew between nodes | Couples freshness to store availability (store down means platform down anyway) |
+| D-3 | **Shared-nothing market nodes**: each node ingests all exchanges, owns state in memory, and serves its own customers | Proposed 2026-12-17; supersedes revision 1's active-active ingest + shared store | One service, no shared store, no internal network hop; failure of a node affects only its customers, who reconnect | Exchange connections and REST calls grow with node count; status may diverge between nodes for seconds. Revisit past about 20 nodes. |
+| D-4 | Each node's **monotonic clock** decides freshness; wall-clock time is display-only | Proposed; supersedes revision 1's store `TIME` | No cross-node clock dependency; immune to wall-clock steps | Node-local judgement (see D-3) |
 | D-5 | Conflated delta push, default 500 ms | Proposed | Bounds egress and CPU; latency budget fits p95 ≤ 1 s | 250 ms if product wants a snappier feel; roughly doubles egress |
 | D-6 | Reference USDT/IDR = median of current exchange rates | Proposed (OD-2) | Consistent single yardstick; no external vendor; robust to one outlier | Not an official FX rate; must be labelled as such |
-| D-7 | No relational DB in release 1; status history exported to the log store | Proposed | Nothing durable to own; fewer components | Add a DB when history analytics enters scope |
+| D-7 | No database in release 1; status history goes to the log store | Proposed | Nothing durable to own; fewer components | Add a store when history analytics enters scope |
+| D-8 | Rust (Tokio) for the service; Go is the fallback | Accepted by requester 2026-12-17 (OD-7, pending team-skill confirmation) | Lowest memory and tail latency for fan-out; makes the single-process node practical | Delivery slows if no engineer has shipped async Rust in production; revisit at the end of phase 1 if velocity is below plan |
+| D-9 | **SSE** for customer delivery; no replay, every connect starts with a snapshot | Proposed 2026-12-17; supersedes revision 1's WebSocket | One-way stream over plain HTTP; works with the existing load balancer and WAF; no replay window to operate | Web auth via cookie; iOS needs a small SSE client; move to WebSocket if bidirectional features arrive |
+| D-10 | Two staggered connections per exchange per node | Proposed | Hides rollovers and single-connection failures from customers without cross-node coordination | Doubles upstream connections (within documented limits) |
 
 ## Security Design
 
@@ -497,137 +576,144 @@ The data is public, but customer trust, availability, and Coinjoss's exchange IP
 
 | Threat | Asset | Control |
 | --- | --- | --- |
-| Connection flooding, slow-loris, oversized frames | Gateway availability | WAF rate rules per IP; per-user and per-IP connection caps (for example, 5 per user); max inbound frame 4 KB; max subscriptions 50; idle and auth timeouts |
-| Slow consumer memory exhaustion | Gateway memory | Bounded send queue per connection (for example, 3 frames); on overflow the client receives a merged delta at the next tick; persistent overflow → close with code 4008 and the client resyncs |
-| Unauthorised use or scraping | Cost, licensing (OD-5) | Short-lived customer tokens validated at connect (A-4); token expiry closes the stream with `auth_expired`; anonymous: snapshot only, CDN-cached |
+| Connection flooding, slow-loris | Node availability | WAF rate rules per IP; per-user and per-IP stream caps (for example, 5 per user); header, first-byte, and idle deadlines; max 50 markets per stream; request size limits |
+| Slow consumer memory exhaustion | Node memory | Broadcast lag → snapshot; write timeout; persistent slowness → stream closed. No unbounded buffers. |
+| Unauthorised use or scraping | Cost, licensing (OD-5) | Authentication before response headers (A-4); token or session expiry ends the stream with `error: auth_expired`; no credentials in URLs; anonymous users get the CDN-cached snapshot only |
+| CSRF-style cross-site stream use (cookie auth) | Cost, licensing | `SameSite` cookie, strict CORS allow-list for the web origin, `Origin` check on `/v1/stream` |
 | Spoofed or poisoned exchange data | Integrity, trust | TLS to exchanges with certificate validation; schema validation; reject non-positive or unparsable prices. A deviation of more than X % from the cross-exchange median raises an **operator alert only**, without suppressing the price, because real dislocations are what traders want to see. |
-| Exchange IP ban (418) | Feed availability | Per-exchange connect and REST budgets well under documented limits; honour `Retry-After`; static NAT egress IPs per replica, recorded in the ops API |
-| Operator API exposure | Internal data | Separate internal listener; SSO; never routed through the public load balancer |
+| Exchange IP ban (418) | Feed availability | Per-exchange connect and REST budgets enforced **per egress IP** (nodes in one AZ share an IP); honour `Retry-After`; egress IPs shown in the ops API |
+| Operator API exposure | Internal data | Separate internal port; SSO; never routed through the public load balancer |
 | Secrets | — | No exchange trading keys exist. The Indodax public WS token is a published static value, kept in config (not hard-coded) so it can rotate. |
-| Supply chain | Build integrity | Pinned dependencies, SBOM, image scanning, minimal/distroless images, non-root containers |
-| Transport | Confidentiality | TLS 1.2+ at edge; in-VPC TLS to the store where supported |
+| Supply chain | Build integrity | `Cargo.lock` committed, `cargo-deny` (licences, bans, sources) and `cargo-audit` (RustSec advisories) in CI, SBOM, image scanning, minimal/distroless images, non-root containers |
+| Logging | Privacy | Logs carry connection ids and market ids, never tokens or cookies; no unbounded metric labels (no user ids) |
 
 ## Scalability and Performance
 
 ### Fan-out sizing (estimates; to verify in E-2)
 
-Let `N` = connected clients, `f` = frames per second per client (≤ 2 at 500 ms), `s` = average frame bytes on the wire.
+Let `N` = connected clients, `f` = events per second per client (≤ 2 at 500 ms), `s` = average event bytes on the wire.
 
-- Frame content: about 160 B per changed quote (compact JSON). Assume about 3 of 9 markets change per tick in busy periods, giving about 520 B uncompressed, or about 250 B with permessage-deflate (to verify).
-- Planning number: **0.5 KB/s per connected client** (deltas plus heartbeats, compressed, busy period).
-- Design point, `N = 10,000` peak: about 5 MB/s ≈ 40 Mbit/s egress, about 20k frames/s.
-- **Shared frame encoding:** at each tick the gateway encodes the delta once per distinct `(subscription set, convert)`. In practice almost all clients subscribe to `*`, so one encoding (and, with no-context-takeover compression, one compression) is written to all caught-up connections. CPU then scales with connections × syscalls, not with JSON encoding.
-- Memory: about 30–60 KB per connection (buffers, goroutines), roughly 0.6 GB per 10k connections.
-- Gateway replicas: 3 × (2 vCPU, 4 GB) for the 10k design point with N+1 spare. Scale out on connections per replica (target ≤ 5k) and CPU. Connection-count-based autoscaling with WebSocket-aware draining.
+- Compact update per changed quote: about 60–70 B (`"binance:BTC-IDR":{"p":"…","v":…,"t":…}`). With about 3 of 9 markets changing per tick in busy periods, plus about 40 B of SSE and envelope framing, an update event is about **250 B uncompressed**.
+- Planning number: **0.5 KB/s per connected client** (2 updates/s in busy periods, plus heartbeats). This is the same budget as revision 1, now reached without compression.
+- Design point, `N = 10,000` peak: about 5 MB/s ≈ 40 Mbit/s egress, about 20k events/s.
+- Memory: about 15–40 KB per connection (Tokio task, HTTP/2 or HTTP/1.1 stream buffers, no event copies), roughly 0.2–0.4 GB per 10k connections (estimate; measure in E-2).
+- Node count: **3 × (1 vCPU, 2 GB)** for the 10k design point, at ≤ 5k connections per node, spread over 2 AZs. Three nodes are kept for availability. If one fails, the other two absorb its customers.
+- Scale out on connections per node (target ≤ 5k) and CPU, with drain-aware scale-in.
 
-### Ingest and store
+### Ingest load grows with nodes
 
-- Upstream: at most a few hundred messages per second at bursts (busiest Binance market), × 2 replicas, each causing one Lua call. That is far below a single store node's capacity.
-- `market-updates` writes are bounded by trade rate. Gateways read the stream once per replica, not per client.
+Each node ingests independently, so upstream load is proportional to node count `n`:
+
+| Exchange limit (documented) | Per node | Nodes sharing one egress IP | Headroom |
+| --- | --- | --- | --- |
+| Binance: 300 connection attempts / 5 min per IP | 2 connections, about 2 rollovers/day | Up to about 10 per AZ IP | A simultaneous fleet restart of 10 nodes = 20 attempts, under 10 % of the limit |
+| Binance: 1024 streams per connection | 6 streams | — | Not a constraint |
+| Indodax: 180 REST req/min per IP | 6 req/min periodic reconciliation (3 markets every 30 s) + gap-triggered calls | Up to about 10 per AZ IP → about 60 req/min periodic | About two thirds left for gap-triggered calls |
+| Tokocrypto: per-IP weights (no numbers published) | 6 req/min periodic | Up to about 10 per AZ IP | Unknown; measure `X-MBX-USED-WEIGHT` in E-1 |
+
+The reconciliation budget is set per egress IP and divided among the nodes behind it, so adding nodes never multiplies past the limit. Instead, each node's reconciliation slows. **Ceiling:** about 20 nodes (about 100k connections at 5k per node) before moving to revision 1's shared ingest tier. That is roughly 10× the 12-month design point.
 
 ### Bottleneck order (expected)
 
 1. Network egress (cost before capacity).
-2. Gateway file descriptors and memory.
-3. Store failover pause (seconds, rare).
-
-The design reaches about 10× the design point by adding gateway replicas, because store reads are per gateway, not per client.
+2. Node file descriptors and memory.
+3. Exchange per-IP budgets once the fleet passes about 20 nodes.
 
 ## Reliability and Fault Tolerance
 
 | Failure | Detection | Behaviour | Customer-visible effect |
 | --- | --- | --- | --- |
-| One exchange stops sending | Sync keys expire (5 s) | That exchange's markets go stale, then unavailable; others unaffected | Only that exchange is marked; last price and time kept |
-| One ingest replica loses an exchange connection or restarts | Its sync keys expire | Other replica keeps markets current; reconnect with backoff | None |
-| Scheduled 24 h disconnect | `serverShutdown` / timer | Make-before-break | None |
-| Gap or offset jump | Adapter continuity check | That replica drops its sync key, reconciles via REST/recover | None if the other replica is synced; otherwise stale for seconds |
+| One exchange stops sending | No evidence on either connection, on every node | Its markets go stale, then unavailable, on all nodes; other exchanges unaffected | Only that exchange is marked; last price and time kept |
+| One connection drops or gaps | Adapter continuity check | The other connection keeps the market current; the dropped one reconnects and resyncs | None |
+| Scheduled 24 h rollover | Timer / `serverShutdown` | Make-before-break; the second connection is on a different 12 h phase | None |
 | Exchange REST rate-limited (429) | HTTP status | Back off; continue on WS; reconciliation paused | None unless a gap needs REST |
-| IP ban (418) on one egress IP | HTTP status, alert | That replica's adapter for the exchange goes into cooldown; other replica (different IP) continues | None unless both are banned |
-| Both replicas down | Sync keys expire for all markets | All markets stale → unavailable | Clear degraded state; gateway still serves last known values |
-| State store primary failover | Client errors | Managed failover (typically tens of seconds, to verify). Ingest re-applies the latest quotes via REST reconcile. Gateways re-read the snapshot and send `snapshot` to clients. | Short update pause; statuses may show stale briefly |
-| Gateway replica crash | LB health check | Clients reconnect to other replicas and resnapshot | Reconnect blip (≤ a few seconds) |
-| Client network drops silently | Client-side 10 s heartbeat rule | Client marks all stale locally and reconnects | Honest stale display |
-| Exchange delists a pair | `exchangeInfo`/symbols poll (hourly) | Market → unavailable (`market_halted`); config change disables it | Clearly marked |
+| IP ban (418) on one AZ's egress IP | HTTP status, alert | Nodes behind that IP put that exchange in cooldown; nodes in the other AZ (other IP) continue | Customers on affected nodes see that exchange stale or unavailable. Operators can drain the affected nodes so customers move to healthy ones. |
+| Node crash or kill | LB health check | Its customers reconnect (jittered) to the other nodes and get snapshots | Reconnect blip of a few seconds |
+| New node starting | Readiness probe | Ready only when every enabled market is synced, or after 60 s (so a down exchange cannot block deploys) | None; no traffic until ready |
+| Node's own network path degraded | Status differs from other nodes | Statuses on that node go stale; alert on cross-node divergence | Customers on that node see stale honestly; operator drains the node |
+| Client network drops silently | Client-side 10 s rule | Client marks all stale locally and reconnects | Honest stale display |
+| Exchange delists a pair | Symbols poll (hourly) | Market → unavailable (`market_halted`); config change disables it | Clearly marked |
 
-Retry policy: exponential backoff with full jitter (base 0.5 s, cap 15 s for WS, 60 s for REST). There is a per-exchange connect budget (for example, ≤ 10 attempts per 5 min per IP, far below Binance's 300), and a circuit breaker opens to `cooldown` after repeated failures.
+Retry policy: exponential backoff with full jitter (base 0.5 s, cap 15 s for WS, 60 s for REST). There is a per-IP connect budget per exchange, and a circuit breaker opens to `cooldown` after repeated failures.
 
 ## Observability
 
-### Key metrics (labels: exchange, market, replica)
+### Key metrics (labels: node, exchange, market, connection)
 
 | Metric | Answers |
 | --- | --- |
-| `feed_connected` (gauge) | Is each replica connected to each exchange? |
-| `feed_last_message_age_seconds` (gauge) | How fresh is the raw feed? |
-| `market_status` (gauge per status) and `status_transitions_total{to,reason}` | What do customers see, and why? |
+| `feed_connection_state` (gauge), `feed_last_evidence_age_seconds` | Is each connection on each node alive and synced? |
+| `market_status` (gauge per status) and `status_transitions_total{to,reason}` | What do customers on each node see, and why? |
+| `market_status_divergence` (fleet query: nodes disagreeing per market) | Is a problem exchange-wide or node-local? |
 | `gap_detected_total`, `resync_total`, `resync_duration_seconds` | How often are updates missed, and how long does recovery take? |
 | `reconcile_mismatch_total` | Is the WS view silently diverging from REST? |
-| `exchange_http_status_total{code}` (429/418/403) | Are we near or over the rate limits? |
-| `ingest_apply_seconds`, `update_delivery_seconds` (histograms) | Latency budget per stage |
-| `ws_connections`, `ws_send_queue_overflow_total`, `ws_evictions_total` | Capacity and slow consumers |
-| `bytes_sent_total`, `frames_sent_total` | Egress cost drivers |
+| `exchange_http_status_total{code}` (429/418/403), `rest_budget_remaining{egress_ip}` | Are we near or over the rate limits? |
+| `update_delivery_seconds` (histogram) | Latency from receipt to event written |
+| `sse_streams`, `sse_lagged_total`, `sse_write_timeouts_total` | Capacity and slow consumers |
+| `bytes_sent_total`, `events_sent_total` | Egress cost drivers |
 | `freshness_violation_total` | Invariant audit (must stay 0) |
 | Synthetic probe `probe_e2e_latency_seconds` | Customer view from outside, per market |
+
+**Exchange-side or Coinjoss-side?** Because nodes are independent, a problem seen by **every** node at once is almost certainly at the exchange. A problem seen by one node, or by the nodes behind one egress IP, is on Coinjoss's side. The dashboard shows this directly, which feeds the availability split in ANALYSIS (exchange-caused vs Coinjoss-caused).
 
 ### SLOs and alerts (proposed)
 
 | SLO / alert | Condition | Severity |
 | --- | --- | --- |
-| Market availability | Per market `current` time ≥ 99.5 %/month; burn-rate alert at 2 % in 1 h | Page if Coinjoss-caused; ticket if exchange-caused |
-| Exchange unavailable | Any exchange `unavailable` > 2 min | Page (operator confirms whether it is exchange-side) |
+| Market availability | Per market, connection-weighted `current` time across nodes ≥ 99.5 %/month; burn-rate alert at 2 % in 1 h | Page if Coinjoss-caused; ticket if exchange-caused |
+| Exchange unavailable | Any exchange `unavailable` on all nodes > 2 min | Page (confirm exchange-side) |
+| Node-local degradation | A market stale on some nodes but current on others > 60 s | Page (drain the node) |
 | Update latency | p95 > 1 s for 10 min | Page |
-| Single replica disconnected | > 5 min | Ticket |
+| Single connection down | One of two connections unsynced > 5 min | Ticket |
 | Rate-limit danger | Any 418, or 429 > 5/min | Page (418), ticket (429) |
 | Freshness invariant | `freshness_violation_total` > 0 | Page (correctness bug) |
 
 ### Operator experience (AC-08)
 
-- **Dashboard:** a 3 × 3 status grid (exchange × pair), last message age, replicas connected, gaps/resyncs timeline, latency histograms, connections, egress.
-- **`/ops/v1/feeds` and `/ops/v1/events`:** answer "which exchange, since when, how stale, which reason, recovered at" without host access.
-- **Status-events** are exported to the log store with 90-day retention for incident reviews.
-- **Structured logs** carry `exchange`, `market`, `replica`, `conn_id`, and `version`. Traces cover the reconcile and resync paths.
+- **Dashboard:** a 3 × 3 status grid (exchange × pair) per node, a divergence panel, last evidence age per connection, gaps/resyncs timeline, latency histograms, streams, egress.
+- **`/ops/v1/feeds` and `/ops/v1/events`** answer "which exchange, since when, how stale, which reason, recovered at" for one node. The log store answers the same across the fleet.
+- **Structured logs** carry `node`, `exchange`, `market`, `connection`, and `version`. Traces cover reconcile and resync paths.
 
 ## DevOps and Deployment Architecture
 
 Reference deployment on AWS (A-5, to confirm):
 
 - Region: Asia Pacific (Jakarta) `ap-southeast-3`, 2 Availability Zones (AZs).
-- Edge: AWS WAF → Application Load Balancer (WebSocket, idle timeout ≥ 60 s; server heartbeat every 5 s keeps connections alive).
-- Compute: ECS on Fargate. Gateway service (3+ tasks across AZs, autoscaling on connections/CPU). Ingest service (exactly 2 tasks, one per AZ).
-- Egress: one NAT gateway per AZ, giving **two distinct static egress IPs**, one per ingest replica (independent rate-limit budgets, R-3).
-- State: ElastiCache (Valkey/Redis) primary + replica, Multi-AZ automatic failover, encryption in transit and at rest.
-- Telemetry: OpenTelemetry collector sidecar → metrics/logs backend; synthetic probes from outside the VPC.
+- Edge: AWS WAF → Application Load Balancer. HTTP/2 to clients, so many streams share one connection. Idle timeout ≥ 60 s with the 5 s heartbeat. Verify that responses are streamed without buffering through the real path, including any CDN.
+- Compute: ECS on Fargate, one service: `market-node`, 3+ tasks across 2 AZs, autoscaling on streams per task and CPU.
+- Egress: one NAT gateway per AZ, giving **two static egress IPs**. Budgets for exchange limits are enforced per IP (R-3).
+- No data store to provision.
+- Telemetry: OpenTelemetry collector → metrics/logs backend; synthetic probes from outside the VPC.
 - Infrastructure as Code: Terraform or AWS CDK (team choice; one tool for all environments).
-- Environments: `dev` (single ingest, simulator-fed), `staging` (live exchanges, full topology, smaller), `prod`.
+- Environments: `dev` (single node, simulator-fed), `staging` (live exchanges, 2 nodes), `prod`.
 
 ## CI/CD, Configuration, and Release Strategy
 
 Pipeline per commit:
 
-1. Lint, unit tests, race detector, property tests (status machine invariants).
+1. `cargo fmt --check`, `cargo clippy -D warnings`, unit tests, property tests with `proptest` (status machine invariants), time-compressed async tests with `tokio::time::pause`, `cargo-deny` and `cargo-audit`.
 2. Integration tests against the **exchange simulator** with fault scenarios (see Testing Strategy).
 3. Build reproducible images (pinned base, SBOM, vulnerability scan; fail on critical).
-4. Deploy to staging, then run **live contract canary** (connect to each real exchange read-only, verify schemas and that all 9 markets become `current` within 60 s).
-5. Manual promotion to production, or automatic after a 24 h staging soak on main for release candidates.
+4. Deploy to staging, then run the **live contract canary** (read-only connection to each real exchange; verify schemas and that all 9 markets become `current` within 60 s).
+5. Manual promotion to production, or automatic after a 24 h staging soak for release candidates.
 
 Configuration:
 
-- Versioned file per environment: exchanges, endpoints, symbol maps, enabled markets, thresholds (`liveness_ttl`, `unavailable_after`, `conflation_interval`), rate budgets, Indodax token.
+- Versioned file per environment: exchanges, endpoints, symbol maps, enabled markets, thresholds (`liveness_window`, `unavailable_after`, `conflation_interval`), per-IP budgets, Indodax token.
 - Thresholds and market enablement reload without restart. Every change is logged as a `config_changed` status event.
 
 Release:
 
-- **Ingest:** roll one replica at a time and wait until its markets are synced (readiness = all markets synced) before rolling the next. Customers see no stale.
-- **Gateway:** rolling with graceful drain. A draining task stops accepting, sends `reconnect` with jitter (spread over 60 s), then exits. Surge capacity covers reconnects.
+- **Rolling, one node at a time.** A new node starts, syncs all markets (readiness), and joins the load balancer. Then one old node drains: it stops accepting, sends `reconnect` with jitter spread over 60 s, and exits. Surge capacity covers the reconnects.
 - **Rollback:** redeploy the previous image tag. Config rollback is the previous version. No data migrations exist.
-- **Change safety metrics:** deployment frequency, failed-change rate, and time to restore, tracked per service.
+- **Change safety metrics:** deployment frequency, failed-change rate, and time to restore.
 
 ## Backup, Recovery, and Operational Ownership
 
 - **Data:** quotes and statuses are ephemeral and rebuilt from exchanges in seconds, so the recovery point objective is not applicable. Status-event history is retained in the log store (90 days). Configuration lives in git.
-- **Recovery objectives (proposed):** platform RTO ≤ 15 min for full-region service loss within the region's AZs. Single-region by design (A-5). A cross-region standby is deferred until a business availability target requires it.
-- **Runbooks (to write in phase 3):** exchange outage (confirm exchange-side via its status page, communicate), IP ban (rotate or wait, check budgets), store failover, gateway overload (scale out, raise conflation interval), bad config rollback, schema change at an exchange.
-- **Ownership:** the market-data team owns both services and on-call. Product owns status messaging to customers during exchange incidents. Legal owns OD-5.
+- **Recovery objectives (proposed):** platform RTO ≤ 15 min for loss of an AZ or of all nodes. Single-region by design (A-5). A cross-region standby is deferred until a business availability target requires it; with no data store, it would be an identical stack plus DNS failover.
+- **Runbooks (to write in phase 3):** exchange outage (confirm exchange-side via its status page, communicate), IP ban (drain affected AZ's nodes, wait or rotate the IP, check budgets), node-local degradation (drain node), overload (scale out, raise conflation interval), bad config rollback, schema change at an exchange.
+- **Ownership:** the market-data team owns the service and on-call. Product owns status messaging to customers during exchange incidents. Legal owns OD-5.
 
 ## Testing Strategy
 
@@ -635,27 +721,28 @@ Release:
 
 | Level | Scope | Key cases |
 | --- | --- | --- |
-| Unit | Adapters' parsers, normaliser, decimal and rounding, median rate | Venue schemas, second vs ms time, malformed messages, rounding half-even |
-| Property | Status machine, Lua merge | Random interleavings of quotes, heartbeats, replica loss, and clock advance: never `current` without a sync key; versions monotonic; idempotent replays |
-| Integration (simulator) | Ingest + store + gateway with an **exchange simulator** that replays recorded feeds (from E-1) and injects faults | See fault matrix below |
-| Contract canary | Live exchanges, read-only | Schemas unchanged; 9 markets current within 60 s; symbol list still contains configured pairs |
-| Load | Gateway with 10k/20k synthetic clients | p95 latency, memory, CPU, egress per client, slow-consumer eviction |
-| Soak | Staging ≥ 48 h on live feeds | Crosses 24 h forced disconnects with zero stale periods (AC-05b) |
-| Chaos | Staging | Kill ingest replica, kill gateway task, store failover, block one exchange's egress |
+| Unit | Adapter parsers, normaliser, decimal and rounding, median rate, compact delta encoding | Venue schemas, second vs ms time, malformed messages, rounding half-even |
+| Property (`proptest`) | State task | Random interleavings of quotes from two connections, evidence, gaps, connection loss, and clock advance: never `current` without a synced, live connection; versions monotonic; duplicate updates idempotent |
+| Integration (simulator) | One node with an **exchange simulator** that replays recorded feeds (from E-1) and injects faults | See acceptance table below |
+| Contract canary | Live exchanges, read-only | Schemas unchanged; 9 markets current within 60 s; symbol lists still contain configured pairs |
+| Client contract | SSE through the real load balancer path | Events arrive unbuffered; `EventSource` reconnect; cookie and Bearer auth; `reconnect` drain handling |
+| Load | Nodes with 10k/20k synthetic SSE clients | p95 latency, memory, CPU, egress per client, lag handling |
+| Soak | Staging ≥ 48 h on live feeds | Crosses 24 h rollovers on both connections with zero stale periods (AC-05b) |
+| Chaos | Staging | Kill a node, kill one connection, block one AZ's egress to one exchange, inject 418 |
 
 ### Acceptance traceability
 
 | AC | Test | Pass condition |
 | --- | --- | --- |
-| AC-01 | Integration: connect, subscribe `*` | Snapshot ≤ 2 s with all fields for every enabled market |
-| AC-02 | Integration + load: simulator emits trade | Client receives version within p95 ≤ 1 s |
+| AC-01 | Integration: open stream with `markets=*` | `snapshot` ≤ 2 s with all fields for every enabled market |
+| AC-02 | Integration + load: simulator emits trade | Client receives the version within p95 ≤ 1 s |
 | AC-03a/b | Integration: toggle USDT/IDR sources current/stale | Converted values, rate inputs, and statuses as specified; `single_source` flagged |
-| AC-04 | Fault: silence Indodax | Stale ≤ 10 s, unavailable at 30 s; other exchanges' latency unchanged (compare histograms) |
-| AC-05 | Fault: offset gap, trade-id gap, ticker `L` ahead, disconnect | Stale with correct reason until resync; then current |
-| AC-05b | Fault: `serverShutdown` and 24 h lifetime (time-compressed) | No status change |
+| AC-04 | Fault: silence both Indodax connections | Stale ≤ 10 s, unavailable at 30 s; other exchanges' latency unchanged (compare histograms) |
+| AC-05 | Fault: offset gap, trade-id gap, ticker `L` ahead, both connections dropped | Stale with correct reason until resync; then current |
+| AC-05b | Fault: `serverShutdown` and 24 h lifetime on each connection (time-compressed); single connection killed | No status change |
 | AC-06 | Fault: restore feed | Current ≤ 30 s with new timestamps |
-| AC-07 | Load: 10k sustained, 20k stress, 5 % slow clients | p95 ≤ 1 s for healthy clients; no version regression; slow clients evicted, not blocking others |
-| AC-08 | Game day | Operator answers the 4 questions from dashboard and ops API within 5 min |
+| AC-07 | Load: 10k sustained, 20k stress, 5 % slow clients; kill one node mid-test | p95 ≤ 1 s for healthy clients; no version regression within a stream; slow clients get snapshots or are closed, never blocking others; displaced clients resnapshot on other nodes |
+| AC-08 | Game day | Operator answers the 4 questions from dashboard, ops API, and log store within 5 min, including whether the cause is exchange-side or node-local |
 | AC-09 | Simulator: no trades for 10 min, ticker continues | Stays current; `last_trade_at` unchanged |
 
 ## Cost Estimation
@@ -664,28 +751,27 @@ These are **order-of-magnitude estimates, not quotes**. Verify with the cloud pr
 
 | Item | Sizing (10k peak, 30 % average concurrency) | Estimate basis |
 | --- | --- | --- |
-| Gateway compute | 3 × (2 vCPU, 4 GB) always on, autoscale at peak | Small fixed cost |
-| Ingest compute | 2 × (0.5 vCPU, 1 GB) | Small fixed cost |
-| State store | 2 small nodes, Multi-AZ | Small fixed cost |
+| Node compute | 3 × (1 vCPU, 2 GB) always on, autoscale at peak | Small fixed cost; the only compute line |
+| Data store | none | Removed compared with revision 1 (2 managed nodes) |
 | Load balancer + WAF + NAT ×2 | Hourly + data processing | Small fixed + per-GB |
-| Telemetry | Metrics cardinality ≈ 9 markets × 3 replicas × ~20 series; logs mostly status events | Small |
+| Telemetry | Metrics cardinality ≈ 3 nodes × 9 markets × ~20 series + 6 connections per node; logs mostly status events | Small |
 | **Customer egress** | 3,000 average connections × 0.5 KB/s × 2.63 M s/month ≈ **3.9 TB/month** | **Dominant variable cost**; at an assumed USD 0.09–0.15/GB ≈ USD 350–600/month |
 
-Cost per connected-customer-hour = monthly total ÷ connection-hours (here about 2.2 M). With fixed costs in the low hundreds of USD per month (assumption), this is on the order of **USD 0.0004–0.0008 per connected hour**, dominated by egress.
+Cost per connected-customer-hour = monthly total ÷ connection-hours (here about 2.2 M). With fixed costs in the low hundreds of USD per month (assumption, lower than revision 1 without the store and the separate ingest service), this is on the order of **USD 0.0003–0.0007 per connected hour**, dominated by egress.
 
-Cost levers, in order of impact: conflation interval (500 ms → 1 s roughly halves egress), pausing backgrounded apps, subscription filtering, compression, and binary encoding (only if E-2 justifies it).
+Cost levers, in order of impact: conflation interval (500 ms → 1 s roughly halves egress), closing streams in backgrounded apps, subscription filtering, and binary encoding or stream compression (only if E-2 shows egress over budget).
 
 ## Implementation Plan
 
-Effort estimates assume 2 backend engineers plus shared DevOps support. Team size is unknown (A-6), so these are estimates.
+Effort estimates assume 2 backend engineers, at least one of whom has shipped async Rust in production, plus shared DevOps support. If neither has, add roughly 30–50 % to phases 1–2 for ramp-up (estimate). Team size is unknown (A-6), so these are estimates.
 
 | Phase | Scope | Exit criteria | Estimate |
 | --- | --- | --- | --- |
-| 0. Feed experiment E-1 | Record 48 h of all 9 markets from Jakarta (both feeds and REST). Measure message rates, longest no-trade gaps, Indodax summary cadence and offset/recover boundary, Binance trade-id contiguity, network RTT, forced-disconnect frequency, and Indodax `tid` vs WS sequence relationship. | Experiment record with thresholds proposed for OD-4; recorded feeds for the simulator | 1 week |
-| 1. Ingest + state | 3 adapters, normaliser, Lua scripts, evaluator, reconciliation, exchange simulator, property tests | AC-04/05/05b/06/09 pass in simulator; staging current for all 9 markets for 48 h | 2–3 weeks |
-| 2. Gateway + API | WS protocol, conflation, shared encoding, REST snapshot, auth, limits, client contract doc | AC-01/02/03 pass; contract published to client teams | 2 weeks |
-| 3. Operations | Dashboards, alerts, ops API, status-event export, runbooks, IaC for prod | AC-08 game day passes | 1 week |
-| 4. Hardening + launch | Load test E-2 (capacity + compression), chaos tests, 48 h soak, cost check, legal clearance OD-5 | AC-07 passes at 20k; targets agreed (OD-4); go/no-go | 1–2 weeks |
+| 0. Feed experiment E-1 | Record 48 h of all 9 markets from Jakarta (both feeds and REST). Measure message rates, longest no-trade gaps, Indodax summary cadence and offset/recover boundary, Binance trade-id contiguity, network RTT, forced-disconnect frequency, Tokocrypto REST weight usage, and the relationship between Indodax `tid` and the WS sequence number. | Experiment record with thresholds proposed for OD-4; recorded feeds for the simulator | 1 week |
+| 1. Ingest + state | 3 adapters with redundant connections, normaliser, state task, reconciliation with per-IP budgets, exchange simulator, property tests | AC-04/05/05b/06/09 pass in simulator; staging current for all 9 markets for 48 h | 2–3 weeks |
+| 2. Delivery + API | SSE stream, compact deltas, conflation, shared encoding, REST snapshot, auth (Bearer + cookie), limits, client contract doc, SSE client guidance for iOS/Android/web | AC-01/02/03 pass through the real load balancer path; contract published to client teams | 1.5–2 weeks |
+| 3. Operations | Dashboards (incl. divergence), alerts, ops API, status-event export, runbooks, IaC for prod | AC-08 game day passes | 1 week |
+| 4. Hardening + launch | Load test E-2, chaos tests, 48 h soak, cost check, legal clearance OD-5 | AC-07 passes at 20k; targets agreed (OD-4); go/no-go | 1–2 weeks |
 
 ### Experiment records (planned, not executed)
 
@@ -693,15 +779,15 @@ Effort estimates assume 2 backend engineers plus shared DevOps support. Team siz
 
 - *Question:* Are the proposed liveness (5 s) and unavailable (30 s) thresholds right per exchange, and what continuity signals hold in practice?
 - *Method:* 48 h recording in the target region, raw messages with local receive timestamps; offline replay analysis.
-- *Metrics:* message rate per market (p50/p99/max), no-trade gap distribution, heartbeat/summary cadence, gap and disconnect counts, RTT.
+- *Metrics:* message rate per market (p50/p99/max), no-trade gap distribution, heartbeat/summary cadence, gap and disconnect counts, RTT, REST weight headers.
 - *Pass:* thresholds chosen so that a healthy feed has a false-stale probability below 0.1 % of minutes per market, and detection stays ≤ 10 s.
 
-**E-2 Gateway capacity and egress**
+**E-2 Node capacity and egress**
 
-- *Question:* Can 3 gateway replicas hold 20k connections at p95 ≤ 1 s, and what are actual bytes per client-second with and without compression?
-- *Method:* Load generator replaying E-1 recordings through the simulator; 10k and 20k clients; 5 % artificially slow; 1 h soak each.
-- *Metrics:* delivery latency p95/p99, CPU, memory, bytes per client-second, evictions.
-- *Pass:* AC-07 met with ≥ 30 % CPU headroom; measured bytes per client-second replace the 0.5 KB/s planning number in the cost model.
+- *Question:* Can 3 nodes hold 20k SSE streams at p95 ≤ 1 s while ingesting live-rate replays, and what are the actual bytes per client-second?
+- *Method:* Load generator replaying E-1 recordings through the simulator; 10k and 20k SSE clients through the staging load balancer; 5 % artificially slow; one node killed mid-run; 1 h soak each.
+- *Metrics:* delivery latency p95/p99, CPU, memory per stream, bytes per client-second, lag events, reconnect storm duration after a node kill.
+- *Pass:* AC-07 met with ≥ 30 % CPU headroom on the remaining nodes after one is killed. Measured bytes per client-second replace the 0.5 KB/s planning number in the cost model.
 
 ### Decisions needed to start
 

@@ -156,7 +156,7 @@ The business requirements are refined into testable statements. Each traces to i
 | NFR-09 | Security | TLS everywhere; abuse protection on public endpoints; no exchange trading credentials in the system |
 | NFR-10 | Exchange fair use | Stay within documented exchange rate limits with margin. Back off on 429, 418, and 403. |
 | NFR-11 | Observability | Every FR-09 question answerable from metrics, logs, and status events without SSH access |
-| NFR-12 | Maintainability | Adding an exchange or pair is an adapter plus configuration, without changing gateway or client contract |
+| NFR-12 | Maintainability | Adding an exchange or pair is an adapter plus configuration, without changing the delivery layer or client contract |
 
 ## Operating Environment and Workload
 
@@ -185,7 +185,7 @@ Each customer receives updates at a **conflated cadence**: at most one frame per
 
 ### Hosting environment (Assumption A-5)
 
-Assumed: a single cloud region close to Indonesian customers (reference: AWS Asia Pacific (Jakarta) `ap-southeast-3`), containers, and a managed in-memory data store. Binance and Tokocrypto endpoints are outside Indonesia. Their network latency to Jakarta is expected to be tens of milliseconds to roughly 100 ms (**to verify**, E-1), well within a seconds-level freshness budget.
+Assumed: a single cloud region close to Indonesian customers (reference: AWS Asia Pacific (Jakarta) `ap-southeast-3`), containers, and no shared data store (state is held in memory by each service node). Binance and Tokocrypto endpoints are outside Indonesia. Their network latency to Jakarta is expected to be tens of milliseconds to roughly 100 ms (**to verify**, E-1), well within a seconds-level freshness budget.
 
 ## Constraints and Assumptions
 
@@ -204,10 +204,10 @@ Assumed: a single cloud region close to Indonesian customers (reference: AWS Asi
 | --- | --- | --- | --- |
 | A-1 | Price definition = **latest traded price** for release 1 | Proposed in §7; only definition uniformly available with sequence ids across all 3 exchanges | Bid/ask needs depth-based adapters for Tokocrypto/Indodax; moderate design change in adapters only |
 | A-2 | Common comparison currency = **IDR**. Reference USDT/IDR = **median of current USDT/IDR last prices across the three exchanges**. | One consistent rate for all comparisons (§7 "same quotation currency") with no external FX dependency; median resists a single exchange's outlier | Using an external FX provider adds a vendor and a contract; using a per-exchange rate changes the comparison semantics |
-| A-3 | Consumer workload as in the table above | No figures provided | Capacity and cost scale linearly. The architecture holds to roughly 10× the design point before needing a pub/sub tier change. |
+| A-3 | Consumer workload as in the table above | No figures provided | Capacity and cost scale linearly. The architecture holds to about 20 nodes (roughly 10× the design point) before exchange per-IP limits require a shared ingest tier. |
 | A-4 | Customers are authenticated Coinjoss users. Anonymous access is limited (snapshot only). | Abuse protection and per-user limits | If fully public, stronger edge rate limiting and a CDN-served snapshot are needed |
-| A-5 | Single region, reference AWS Jakarta, containerised, managed Redis-compatible store | Customer proximity; small ops footprint | Another cloud needs equivalent primitives only (load balancer with WebSocket support, managed Redis-compatible store) |
-| A-6 | Team stack unknown. Go recommended for the services (see design). | WebSocket fan-out efficiency, simple operation | If the team is TypeScript-only, use Node.js with more gateway replicas |
+| A-5 | Single region, reference AWS Jakarta, containerised, no shared data store | Customer proximity; small ops footprint | Another cloud needs equivalent primitives only (load balancer that streams HTTP responses without buffering, static egress IPs) |
+| A-6 | Services written in **Rust** (Tokio), chosen by the requester on 2026-12-17. Assumes at least one engineer with production async Rust experience. | Lowest memory and tail latency for streaming fan-out, which lets one process handle ingest, state, and delivery; typed parsing of exchange messages | Without Rust experience, delivery slows; Go is the fallback with the same architecture |
 | A-7 | Coinjoss legal confirms redistribution rights before public launch | No terms found in API docs | Blocking for launch, not for build |
 
 ## Existing Solutions
@@ -218,7 +218,7 @@ Assumed: a single cloud region close to Indonesian customers (reference: AWS Asi
 | Server-side REST polling + push | Poll each exchange's REST every N seconds, push changes to clients | Simple, but freshness ≥ poll interval. Indodax 180 req/min caps poll rate. Rate-limit and ban risk at higher cadence. | Kept as **fallback/reconciliation path only** |
 | Unified library (for example, CCXT/CCXT Pro) | Open-source exchange abstraction | Useful for REST normalisation. Third-party reports say WebSocket support for Indodax is not implemented. Adds an abstraction over the exact freshness and gap semantics Coinjoss must own. | Optional for REST reconciliation; **not** for streaming core |
 | Third-party aggregated market-data vendor | Buy normalised feeds | Coverage of Indodax/Tokocrypto IDR pairs, latency, and redistribution terms unknown. Recurring cost. Freshness semantics owned by the vendor, not Coinjoss. | Not recommended for the core product. Could be a secondary FX/reference source later. |
-| **Build: streaming ingest + state + fan-out gateway** | Per-exchange WebSocket adapters, central freshness state, conflated push to customers | Meets every FR. Coinjoss owns the trust semantics, which is the product's differentiator. | **Recommended** (detailed in DESIGN.md) |
+| **Build: shared-nothing streaming nodes** | Each node runs per-exchange WebSocket adapters, owns freshness state in memory, and pushes conflated Server-Sent Events to its customers | Meets every FR. Coinjoss owns the trust semantics, which is the product's differentiator. | **Recommended** (detailed in DESIGN.md) |
 
 ## Feasibility Analysis
 
@@ -240,10 +240,11 @@ Assumed: a single cloud region close to Indonesian customers (reference: AWS Asi
 | R-4 | Correlated Binance + Tokocrypto outage | Unknown (to verify) | Medium | Independent status per exchange; honest UI; operator view distinguishes "2 exchanges down" | Product / Engineering |
 | R-5 | Reference USDT/IDR rate wrong when only one source is current | Medium | Medium | Rate status `single_source`; converted value flagged; never fabricate | Product |
 | R-6 | Fan-out egress cost grows faster than revenue | Medium | Medium | Configurable cadence, subscription filtering, compression, pause when app backgrounded, cost per customer-hour metric | Engineering / Finance |
-| R-7 | Slow or malicious clients exhaust gateway memory | Medium | High | Bounded per-connection buffers, conflation, eviction, connection and subscription limits, WAF | Engineering |
+| R-7 | Slow or malicious clients exhaust node memory | Medium | High | Shared encoded events, lag → snapshot, write timeouts, no unbounded buffers, connection and subscription limits, WAF | Engineering |
 | R-8 | Redistribution not permitted by an exchange | Unknown | Blocking for that exchange | Legal review before launch (OD-5); per-exchange enable flag | Legal |
 | R-9 | Customer misreads a converted price as native | Medium | Medium | API marks `converted: true` with rate; UI guideline | Product / Client teams |
-| R-10 | Clock skew corrupts freshness decisions | Low | High | Freshness computed from a single clock (the state store's), not from exchange or node clocks | Engineering |
+| R-10 | Clock skew corrupts freshness decisions | Low | High | Freshness computed only from each node's monotonic clock; wall-clock time is display-only; exchange timestamps never decide freshness | Engineering |
+| R-11 | Nodes briefly disagree on a market's status during exchange degradation | Medium | Low | Each customer sees one node per stream; divergence measured (p95 ≤ 5 s target) and alerted when it persists, which also flags node-local faults | Engineering |
 
 ## Success Metrics and Quality Targets
 
@@ -251,7 +252,7 @@ All numeric targets are **proposed** (REQUIREMENTS §9 lists them as TBD) and mu
 
 | Requirement or outcome | Metric and unit | Baseline or assumption | Target or budget (proposed) | Workload or time window | Measurement method | Evidence status |
 | --- | --- | --- | --- | --- | --- | --- |
-| BO-2 / AC-02 | Update latency: Coinjoss receive → customer frame sent (s) | No system | p95 ≤ 1.0 s, p99 ≤ 2.0 s | Design point, rolling 5 min | Gateway histogram (`received_at` carried in each update) | Proposed; planned load test |
+| BO-2 / AC-02 | Update latency: Coinjoss receive → customer frame sent (s) | No system | p95 ≤ 1.0 s, p99 ≤ 2.0 s | Design point, rolling 5 min | Node histogram (`received_at` carried in each update) | Proposed; planned load test |
 | BO-2 | End-to-end latency: exchange event time → customer frame sent (s) | — | p95 ≤ 2.0 s for Binance/Tokocrypto; Indodax measured with ±1 s precision | Rolling 1 h | Histogram from source time; synthetic client probe | Proposed; planned |
 | FR-06 / NFR-02 | Freshness correctness: quotes shown `current` with feed silent > stale threshold | — | **0** (invariant) | Continuous | Property tests + production audit metric | Proposed |
 | AC-04 | Disruption detection time: last valid feed message → `stale` delivered to customers (s) | — | ≤ 10 s (stale threshold 5 s + evaluation 1 s + delivery) | Per incident | Fault-injection tests; incident timelines | Proposed; planned |
@@ -269,7 +270,7 @@ The REQUIREMENTS acceptance criteria are refined with proposed thresholds and ob
 
 | ID | Given / When | Then (observable) |
 | --- | --- | --- |
-| AC-01 | A customer connects and subscribes to all markets | Within 2 s, receives a snapshot of every enabled market: exchange, base, quote, price definition, price, source time, receive time, status, and exchange status |
+| AC-01 | A customer opens the market stream for all markets | Within 2 s, receives a snapshot of every enabled market: exchange, base, quote, price definition, price, source time, receive time, status, and exchange status |
 | AC-02 | A new trade arrives on Binance BTCIDR | The subscribed customer receives the new price within the update-latency target (p95 ≤ 1 s from receipt) |
 | AC-03a | Binance BTC/USDT and Indodax BTC/IDR are both current and ≥ 2 USDT/IDR sources are current | BTC/USDT is shown with a converted IDR value, the reference rate, its method (`median`), inputs, and rate time |
 | AC-03b | All USDT/IDR sources are stale or unavailable | Converted value is marked `unavailable` (or `stale` with its rate time). The original USDT price is still shown. The comparison indicates conversion is unavailable. |
@@ -277,13 +278,13 @@ The REQUIREMENTS acceptance criteria are refined with proposed thresholds and ob
 | AC-05 | A sequence or offset gap is detected, or a connection drops | Affected market becomes `stale` (reason `gap_detected` / `disconnected`) until resync completes. Customers see the degraded status. |
 | AC-05b | A scheduled 24 h disconnect (Binance) occurs | Make-before-break reconnection; quotes do **not** go stale |
 | AC-06 | The interrupted exchange recovers | After resync (REST reconciliation + first live message), quotes return to `current` with new timestamps within 30 s (p95) |
-| AC-07 | 10,000 clients follow all markets (20,000 in stress) | p95 update latency ≤ 1 s. No client receives an older version after a newer one. |
+| AC-07 | 10,000 clients follow all markets (20,000 in stress) | p95 update latency ≤ 1 s. Within one stream, no client receives an older version after a newer one. |
 | AC-08 | Operator investigates an incident | The ops API/dashboard shows affected exchange, connection state, last message age, status timeline with reasons, and recovery time, without log-diving on hosts |
 | AC-09 (new) | A quiet market has no trades for 10 minutes while its feed is healthy | Status remains `current`; `last_trade_age` is shown separately |
 
 ## Conclusion
 
-The requirements are **feasible** and the core scenario is lower-risk than it first appeared: all three exchanges list BTC/IDR natively, so the main comparison needs no currency conversion. The main engineering risk is **freshness truthfulness**: separating "this market has not traded" from "we have stopped hearing from this exchange", across three feeds with different continuity signals. The recommended approach is to build per-exchange streaming adapters, a single freshness authority, and a conflated fan-out gateway. The design is in [DESIGN.md](DESIGN.md).
+The requirements are **feasible** and the core scenario is lower-risk than it first appeared: all three exchanges list BTC/IDR natively, so the main comparison needs no currency conversion. The main engineering risk is **freshness truthfulness**: separating "this market has not traded" from "we have stopped hearing from this exchange", across three feeds with different continuity signals. The recommended approach is a single Rust service deployed as independent, shared-nothing nodes. Each node runs per-exchange streaming adapters with redundant connections, judges freshness itself, and pushes conflated Server-Sent Events to its own customers. The design is in [DESIGN.md](DESIGN.md).
 
 ### Open decisions
 
@@ -295,7 +296,7 @@ The requirements are **feasible** and the core scenario is lower-risk than it fi
 | OD-4 | Freshness, latency, availability, capacity targets | Proposed values above | Product owner + Engineering | After experiment E-1 |
 | OD-5 | Redistribution rights for each exchange's data | Hold public launch until cleared | Legal | Before public launch |
 | OD-6 | Consumer workload and authentication model | A-3, A-4 | Product owner | Before load test |
-| OD-7 | Hosting platform and team stack | A-5, A-6 | CTO / Engineering lead | Before build phase 1 |
+| OD-7 | Hosting platform and team stack | Stack: **Rust** (decided by requester 2026-12-17; confirm team experience). Hosting: A-5. | CTO / Engineering lead | Before build phase 1 |
 
 ### Sources
 
