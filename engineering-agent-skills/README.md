@@ -29,6 +29,7 @@ Standalone analysis and design assignments start with user confirmation of scope
 | Test design | [Software QA](software-qa/SKILL.md#test-design-pattern) |
 | Automated performance testing and accessible QA results monitoring | [Software QA](software-qa/SKILL.md#automated-performance-and-software-quality-metrics) |
 | Operational runbook | [DevOps and reliability](devops-reliability/SKILL.md#operational-runbook-pattern) |
+| Server monitoring dashboards and open-source observability | [DevOps and reliability](devops-reliability/SKILL.md#server-monitoring-and-operational-dashboards) |
 | Project README | [Project documentation](project-documentation/SKILL.md#preferred-readme-structure) |
 
 ## Use in a project or another agent
