@@ -30,6 +30,6 @@ For standalone analysis or design requests, the skills ask the user to confirm s
 | [Technical communication](engineering-agent-skills/technical-communication/SKILL.md) | Discovery, explanations, feedback, and executive or client presentations |
 | [Project documentation](engineering-agent-skills/project-documentation/SKILL.md) | Product-oriented and reproducible READMEs for projects, experiments, automation, and executed engineering work |
 
-Install the fifteen skill folders together under your project's `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. This allows the entry-point and domain skills to load `codebase-engineering` for implementation work. See the [installation and reuse guide](engineering-agent-skills/README.md) for other agents.
+Install the fifteen skill folders together in a project where you intend to use the collection. Run `./engineering-agent-skills/install.sh /path/to/project` to link the same skills for Codex, Claude Code, Gemini CLI, and compatible clients on macOS or Linux. See the [installation and reuse guide](engineering-agent-skills/README.md) for activation and cloud or chat clients.
 
 [Browse the skill folders](engineering-agent-skills/) and share them as source files.
