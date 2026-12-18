@@ -18,7 +18,7 @@ For standalone analysis or design requests, the skills ask the user to confirm s
 | [Systems analysis and design](engineering-agent-skills/systems-analysis-design/SKILL.md) | Requirements, current workflows, architecture, data flow, and acceptance criteria |
 | [Codebase engineering](engineering-agent-skills/codebase-engineering/SKILL.md) | Simple, robust implementation and idiomatic project structure adapted to the study case and domain |
 | [Debugging and investigation](engineering-agent-skills/debugging-investigation/SKILL.md) | Reproduction, competing hypotheses, causal evidence, and regression verification |
-| [Software QA](engineering-agent-skills/software-qa/SKILL.md) | Risk-based coverage, functional and non-functional testing, resilience, and release readiness |
+| [Software QA](engineering-agent-skills/software-qa/SKILL.md) | Requirements-driven test automation, performance and quality metrics, accessible test reports and monitoring dashboards, release readiness |
 | [AI engineering](engineering-agent-skills/ai-engineering/SKILL.md) | Model behavior, evaluation, LLM workflows, data quality, and operations |
 | [Data engineering](engineering-agent-skills/data-engineering/SKILL.md) | Python, SQL, Airflow, Airbyte, CDC, warehouses, and data quality |
 | [Backend engineering](engineering-agent-skills/backend-engineering/SKILL.md) | Node.js, TypeScript, Go (Golang), APIs, PostgreSQL, Redis, and distributed services |
