@@ -1,6 +1,6 @@
 # Engineering Agent Skills
 
-Each skill consists of a named folder containing `SKILL.md` and any supporting references. Share or install the entire folder so the skill can read its references when needed. The files use the [Agent Skills format](https://agentskills.io/specification) and contain workflow instructions and optional source links.
+Each skill consists of a named folder containing `SKILL.md` and any supporting references. Install the engineering collection together as sibling skill folders to make cross-skill loading available. Share the entire folder for an individual skill so it can read its references when needed. The files use the [Agent Skills format](https://agentskills.io/specification) and contain workflow instructions and optional source links.
 
 Apply the concepts and decision criteria to the problem first. Evaluate named tools as candidates when the task calls for a technology decision or the existing environment already uses them.
 
@@ -31,9 +31,9 @@ Standalone analysis and design assignments start with user confirmation of scope
 
 ## Use in a project or another agent
 
-- **Codex** — Copy the desired skill folder into `.agents/skills/` in the receiving repo and invoke it with `$skill-name`. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
-- **Claude Code** — Copy the folder into the receiving repo's `.claude/skills/` and invoke it with `/skill-name`. [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
-- **Claude Chat or Cowork** — Paste the Markdown into the conversation and ask Claude to follow it for the current task.
+- **Codex** — Copy all of the named skill folders into `.agents/skills/` in the receiving repo, or install them together in your user skill directory. Invoke `$senior-problem-solving` as the entry point or `$skill-name` for a focused task. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+- **Claude Code** — Copy all of the named skill folders into the receiving repo's `.claude/skills/` or your user skill directory. Verify that `codebase-engineering/SKILL.md` and its `references/domain-patterns.md` are present alongside the other skills. Invoke `/senior-problem-solving` as the entry point or `/skill-name` for a focused task. [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+- **Claude Chat or Cowork** — Provide the relevant skill files and their references, or install the skills together if the client supports it. For implementation work, include `codebase-engineering` as well as the relevant domain skill.
 - **Other agents** — Use the client's documented skill directory. If the client has no skill loader, attach or paste the Markdown and ask the agent to apply it to your task.
 
 For project-specific variants, copy the folder and edit its Markdown. If the original and variant will be installed together, give the variant a distinct folder name and update the frontmatter `name` to match.
