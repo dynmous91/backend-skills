@@ -8,7 +8,7 @@ Each skill explains common real-world concepts, compares viable approaches, and 
 
 Start with the problem, existing context, and requirements. Compare approaches and the capabilities they need before evaluating specific tools. Named technologies illustrate candidates or existing stacks. When a tool choice is in scope, weigh evidence, compatibility, operational ownership, cost, and migration tradeoffs.
 
-All fifteen skills use the same [operating workflow](engineering-agent-skills/senior-problem-solving/SKILL.md#shared-operating-workflow). They frame the request, establish evidence, choose an approach, verify the work, and report the result. Domain sections supply the specialized concepts and checks within that workflow.
+All sixteen skills use the same [operating workflow](engineering-agent-skills/senior-problem-solving/SKILL.md#shared-operating-workflow). They frame the request, establish evidence, choose an approach, verify the work, and report the result. Domain sections supply the specialized concepts and checks within that workflow.
 
 For standalone analysis or design requests, the skills ask the user to confirm scope and deliverables before proceeding. Full [analysis and design documents](engineering-agent-skills/systems-analysis-design/SKILL.md#preferred-analysis-and-design-artifacts) are the default within the confirmed scope. Use additional experiment, investigation, security, test design, operational, or documentation patterns when the requested work calls for them.
 
@@ -22,6 +22,7 @@ For standalone analysis or design requests, the skills ask the user to confirm s
 | [AI engineering](engineering-agent-skills/ai-engineering/SKILL.md) | Model behavior, evaluation, LLM workflows, data quality, and operations |
 | [Data engineering](engineering-agent-skills/data-engineering/SKILL.md) | Python, SQL, Airflow, Airbyte, CDC, warehouses, and data quality |
 | [Backend engineering](engineering-agent-skills/backend-engineering/SKILL.md) | Node.js, TypeScript, Go (Golang), APIs, PostgreSQL, Redis, and distributed services |
+| [Frontend engineering](engineering-agent-skills/frontend-engineering/SKILL.md) | Business-oriented UI, backend-integrated feature testing, accessible and responsive UX, and user-facing quality |
 | [Rust engineering](engineering-agent-skills/rust-engineering/SKILL.md) | Ownership, concurrency, async systems, streaming, and performance |
 | [Web3 engineering](engineering-agent-skills/web3-engineering/SKILL.md) | Blockchain integrations, transaction safety, RPC, indexing, and finality |
 | [Defensive cybersecurity](engineering-agent-skills/defensive-cybersecurity/SKILL.md) | Threat modeling, secure design, DevSecOps, security controls, tooling selection, and incident triage |
@@ -30,6 +31,6 @@ For standalone analysis or design requests, the skills ask the user to confirm s
 | [Technical communication](engineering-agent-skills/technical-communication/SKILL.md) | Discovery, explanations, feedback, and executive or client presentations |
 | [Project documentation](engineering-agent-skills/project-documentation/SKILL.md) | Product-oriented and reproducible READMEs for projects, experiments, automation, and executed engineering work |
 
-Install the fifteen skill folders together in a project where you intend to use the collection. Run `./engineering-agent-skills/install.sh /path/to/project` to link the same skills for Codex, Claude Code, Gemini CLI, and compatible clients on macOS or Linux. See the [installation and reuse guide](engineering-agent-skills/README.md) for activation and cloud or chat clients.
+Install the sixteen skill folders together in a project where you intend to use the collection. Run `./engineering-agent-skills/install.sh /path/to/project` to link the same skills for Codex, Claude Code, Gemini CLI, and compatible clients on macOS or Linux. See the [installation and reuse guide](engineering-agent-skills/README.md) for activation and cloud or chat clients.
 
 [Browse the skill folders](engineering-agent-skills/) and share them as source files.

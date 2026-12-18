@@ -12,6 +12,7 @@ Start with [senior problem solving](senior-problem-solving/SKILL.md) when you wa
 - For building or improving a codebase, use [codebase engineering](codebase-engineering/SKILL.md) with the relevant domain skill. It guides architecture patterns, idiomatic project structure, implementation, and verification based on the study case.
 - For quality, robustness, and release readiness, use [software QA](software-qa/SKILL.md). For authorized assessment scope, findings, remediation and control verification, use [penetration test assurance](penetration-test-assurance/SKILL.md).
 - For domain expertise, use [AI engineering](ai-engineering/SKILL.md), [data engineering](data-engineering/SKILL.md), [backend engineering](backend-engineering/SKILL.md), [Rust engineering](rust-engineering/SKILL.md), [Web3 engineering](web3-engineering/SKILL.md), [defensive cybersecurity](defensive-cybersecurity/SKILL.md), or [DevOps and reliability](devops-reliability/SKILL.md).
+- For clear user journeys and functional UIs that represent business requirements and verify backend features, use [frontend engineering](frontend-engineering/SKILL.md) together with the applicable business and service domain skills.
 - For stakeholder discussions, explanations, and presentations, use [technical communication](technical-communication/SKILL.md).
 - For project and experiment READMEs, use [project documentation](project-documentation/SKILL.md). It covers execution, architecture, results, and reproducibility.
 
