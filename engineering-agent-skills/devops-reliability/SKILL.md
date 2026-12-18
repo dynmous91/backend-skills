@@ -1,6 +1,6 @@
 ---
 name: devops-reliability
-description: Assess and operate delivery and production systems. Use for infrastructure, CI/CD, observability, incident response, recovery, capacity, and cost.
+description: Design, implement, review, and operate production delivery systems, including infrastructure as code, maintainable configuration files, deployment, CI/CD, observability, resilience, capacity, and cost.
 ---
 
 # DevOps and reliability
@@ -51,6 +51,15 @@ Define relevant metrics for user-facing service quality, resource and cost effic
 ## Evaluate the operating platform
 
 Define rollout, isolation, capacity, audit, and recovery requirements before selecting a platform. Compare the existing environment, a managed service, and self-managed options where relevant. Assess blast radius, portability, team capacity, security, recovery, and total operating cost. Add orchestration, automation, or monitoring tools where a required capability or measurable improvement justifies their maintenance.
+
+## Configuration engineering
+
+Treat DevOps configuration as production code. When creating or reviewing infrastructure, application configuration, deployment manifests, pipelines, or monitoring rules, read [configuration engineering patterns](references/configuration-engineering.md) for the relevant tool and study case.
+
+- Establish the workload, environment and ownership boundaries, deployment model, service objectives, recovery requirements, security constraints, and operating budget first. Choose modern, supported tools that fit those needs and the existing system. Compare their operational complexity, reproducibility, state and drift management, integrations, portability, and cost. Recommend the selected stack with a concise rationale.
+- Organize configuration around coherent resource lifecycles and operational responsibilities. Keep shared rules reusable and environment-specific settings explicit. Use conventional file and module structures for the chosen ecosystem. Make each configuration's purpose, target, inputs, outputs, dependencies, and ownership understandable; document consequential choices and the reasons for non-obvious settings.
+- Use descriptive names, typed or validated inputs, explicit units, predictable defaults, managed secret references, and pinned compatible dependencies where supported. Keep configuration, sensitive runtime values, generated artifacts, and state in their proper locations. Size resources and define health, scaling, monitoring, and recovery settings using the agreed measurements or declared assumptions.
+- Validate configuration through native syntax, schema and policy checks, render or plan changes against the intended environment, and inspect the impact on resources, application contracts, cost, and recovery. Verify deployed behavior when execution is authorized. Carry forward the relevant setup, verification, and operational procedures in the existing project documentation.
 
 ### Cloud compute and containers
 
