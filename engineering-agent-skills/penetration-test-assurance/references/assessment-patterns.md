@@ -40,3 +40,31 @@ For findings, use a consistent structure containing title, affected asset or ver
 Use a recognized severity method where helpful, such as CVSS with its vector and assumptions. For published vulnerabilities, EPSS or known-exploited catalogs may inform prioritization alongside actual system exposure, attack prerequisites, data sensitivity, business impact, compensating controls, and remediation effort. Keep technical severity and the organization's remediation priority explicit. [CVSS](https://www.first.org/cvss/) · [EPSS](https://www.first.org/epss/).
 
 Useful assurance metrics include coverage of critical workflows and control requirements, confirmed findings by business impact, unresolved exposure, time to remediation, and retest closure rate. Record excluded, unavailable, or inconclusive controls and the revision or environment tested. A report should communicate the residual risk and the evidence that supports it.
+
+## Assessment results interface
+
+Provide a usable report viewer or assessment dashboard for an authorized reusable testing or reporting workflow. Start from the engagement objectives, scope, business risk, and requirement traceability. Use a compact overview and details for assessors, security engineers, and remediation owners as their access permits.
+
+| View | Useful information |
+| --- | --- |
+| Engagement overview | Assessment name, authorized scope, target version and environment, time window, assessment status, and summary of risk and coverage |
+| Test coverage and execution | Planned, running, completed, failed, blocked, excluded, or inconclusive scenarios; actual runner progress and last update when available; requirement or asset mapping |
+| Findings and evidence | Risk, severity, confidence, validation status, affected asset or workflow, observed consequence, evidence references, and recommended fix |
+| Remediation and retest | Assigned owners, fix status, remediation age, due date, retest evidence, resolved or accepted risk, and remaining exceptions |
+| Summary and export | Counts with denominators, relevant trends and coverage gaps, residual risk, and access-controlled reporting or export appropriate to the audience |
+
+Use the selected assessor's evidence or authorized tooling as the source of truth. Preserve engagement, target, test-run and finding identifiers. Display scope and evidence limitations and distinguish unvalidated scanner output from verified findings. For active assessments, expose current execution and progress only if the tooling provides that data. Respect the agreed pause conditions and restrict any authorized run controls to the configured assessment scope and authenticated roles.
+
+Choose reporting interfaces that fit the assessment and workflow. Common candidates include:
+
+| Tool | Suitable UI purpose |
+| --- | --- |
+| [ZAP reports](https://www.zaproxy.org/docs/desktop/addons/report-generation/) or approved web testing tool UI | Browse authorized web assessment results and relevant supporting evidence |
+| [Greenbone/OpenVAS web interface](https://docs.greenbone.net/GSM-Manual/gos-24.10/en/web-interface.html) | Track authorized vulnerability assessment tasks and results when the relevant edition supports the required workflow |
+| [DefectDojo](https://docs.defectdojo.com/) | Consolidate compatible assessment findings, manage triage and remediation, and track retest evidence |
+| [Dradis Community Edition](https://dradis.com/ce/) | Organize authorized assessment evidence and collaborative pentest reporting where its community features meet the requirements |
+| Existing approved reporting or small custom UI | Present the exact scope, coverage, finding, and retest model that the study case requires |
+
+Confirm current edition, report formats, integration, data handling, and access requirements. A report can be generated locally or served through an approved project interface. Use `frontend-engineering` for custom layouts and `software-qa` for evidence traceability and UI verification.
+
+Keep sensitive targets, evidence, credentials, and exploitable details available only to the authorized audience. Redact and restrict reports or exports according to the engagement rules. Verify the interface is reachable, the visible findings correspond to the actual assessment output, progress and coverage are accurate, filters and access restrictions function, and remediation or retest changes are reflected. Provide the approved report location or access and execution instructions.

@@ -25,8 +25,8 @@ For standalone analysis or design requests, the skills ask the user to confirm s
 | [Frontend engineering](engineering-agent-skills/frontend-engineering/SKILL.md) | Business-oriented UI, backend-integrated feature testing, accessible and responsive UX, and user-facing quality |
 | [Rust engineering](engineering-agent-skills/rust-engineering/SKILL.md) | Ownership, concurrency, async systems, streaming, and performance |
 | [Web3 engineering](engineering-agent-skills/web3-engineering/SKILL.md) | Blockchain integrations, transaction safety, RPC, indexing, and finality |
-| [Defensive cybersecurity](engineering-agent-skills/defensive-cybersecurity/SKILL.md) | Threat modeling, secure design, DevSecOps, security controls, tooling selection, and incident triage |
-| [Penetration test assurance](engineering-agent-skills/penetration-test-assurance/SKILL.md) | Authorized assessment methods and tooling, coverage, risk prioritization, remediation, and retesting |
+| [Defensive cybersecurity](engineering-agent-skills/defensive-cybersecurity/SKILL.md) | Threat modeling, secure design, DevSecOps, security monitoring dashboards, controls, and incident triage |
+| [Penetration test assurance](engineering-agent-skills/penetration-test-assurance/SKILL.md) | Authorized assessment methods and tools, accessible findings reports and dashboards, coverage, risk, remediation, and retesting |
 | [DevOps and reliability](engineering-agent-skills/devops-reliability/SKILL.md) | Infrastructure and configuration, CI/CD, server monitoring dashboards, open-source observability, capacity, and recovery |
 | [Technical communication](engineering-agent-skills/technical-communication/SKILL.md) | Discovery, explanations, feedback, and executive or client presentations |
 | [Project documentation](engineering-agent-skills/project-documentation/SKILL.md) | Product-oriented and reproducible READMEs for projects, experiments, automation, and executed engineering work |
