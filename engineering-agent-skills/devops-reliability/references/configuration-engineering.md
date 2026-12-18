@@ -71,6 +71,8 @@ Select stages from the actual workflow, such as lint or schema validation, tests
 
 Derive metric and alert settings from service objectives, representative workloads, capacity and cost budgets. Configure instrumentation, retention, sampling, resource limits, health signals, dashboards, and alerts according to the evidence needed by operators. For alerts, state the relevant condition, unit, evaluation window, impact, and action or runbook. Avoid unexplained thresholds and environment assumptions. Keep telemetry destinations, access, and sensitive data handling explicit.
 
+Use [server monitoring patterns and open-source tools](server-monitoring.md) for the operational dashboard, metric collection, and alerting choices. Store monitoring and dashboard configuration alongside the relevant deployment definitions when supported, and verify that the dashboard receives actual telemetry for the intended service and environment.
+
 ## Verify configuration changes
 
 Use the relevant tool's native lint, format, schema, validation, preview, plan, render, or test commands. Record the tool version and target environment. Review intended versus observed resource and configuration changes, dependencies, destructive replacements, drift, permissions, estimated cost, deployment compatibility, and the recovery path.

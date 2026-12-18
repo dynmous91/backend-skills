@@ -27,7 +27,7 @@ For standalone analysis or design requests, the skills ask the user to confirm s
 | [Web3 engineering](engineering-agent-skills/web3-engineering/SKILL.md) | Blockchain integrations, transaction safety, RPC, indexing, and finality |
 | [Defensive cybersecurity](engineering-agent-skills/defensive-cybersecurity/SKILL.md) | Threat modeling, secure design, DevSecOps, security controls, tooling selection, and incident triage |
 | [Penetration test assurance](engineering-agent-skills/penetration-test-assurance/SKILL.md) | Authorized assessment methods and tooling, coverage, risk prioritization, remediation, and retesting |
-| [DevOps and reliability](engineering-agent-skills/devops-reliability/SKILL.md) | Docker, CI/CD, observability, capacity, and recovery |
+| [DevOps and reliability](engineering-agent-skills/devops-reliability/SKILL.md) | Infrastructure and configuration, CI/CD, server monitoring dashboards, open-source observability, capacity, and recovery |
 | [Technical communication](engineering-agent-skills/technical-communication/SKILL.md) | Discovery, explanations, feedback, and executive or client presentations |
 | [Project documentation](engineering-agent-skills/project-documentation/SKILL.md) | Product-oriented and reproducible READMEs for projects, experiments, automation, and executed engineering work |
 
