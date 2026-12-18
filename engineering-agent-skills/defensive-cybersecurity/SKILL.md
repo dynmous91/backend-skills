@@ -1,6 +1,6 @@
 ---
 name: defensive-cybersecurity
-description: Assess and improve defensive security of applications and infrastructure. Use for threat modeling, security reviews, hardening, and incident triage.
+description: Design, implement, and assess defensive security controls for applications, cloud, infrastructure, software supply chains, and operations. Use for threat modeling, DevSecOps, security reviews, hardening, and incident triage.
 ---
 
 # Defensive cybersecurity
@@ -43,6 +43,14 @@ Maintain a risk and control record with the following fields for material threat
 | --- | --- | --- | --- | --- | --- | --- |
 
 Prioritize mitigations by impact and likelihood against the actual architecture. Link proposed controls to the design and applicable acceptance checks. Verify with authorized reviews and representative allow/deny or resilience cases. Revisit the model when identities, data sensitivity, external dependencies, or trust boundaries change.
+
+## Security engineering patterns and tooling
+
+For security design, implementation, or review, read the relevant sections of [security engineering patterns and tools](references/security-engineering.md). Select controls and evidence based on the study case's risks, architecture, data, environment, and operating model. Compare supported, commonly used and modern tools based on coverage, accuracy, access, integration, operational effort, and ability to validate the required control.
+
+- Use risk-driven threat modeling, secure defaults, least privilege, defense in depth, and secure development practices. Identify where each control is enforced, how its behavior is verified, and who owns ongoing operation.
+- Integrate appropriate security checks into development, CI/CD, artifact creation and deployment. Make rules, severity gates, exceptions, and configuration maintainable and traceable to the actual security requirement. Extend visibility to deployed infrastructure and runtime events when the study case requires it.
+- Select metrics that reflect real risk and the effectiveness of controls, such as coverage of critical assets, confirmed exploitable exposure, remediation age, and detection or recovery time. Prioritize verified impact and exposure. Track findings to remediation and repeatable validation.
 
 ## Common concepts and choices
 

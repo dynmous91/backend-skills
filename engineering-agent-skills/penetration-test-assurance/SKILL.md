@@ -1,6 +1,6 @@
 ---
 name: penetration-test-assurance
-description: Scope authorized penetration test engagements, assess coverage and findings, prioritize remediation, and verify defensive controls and closure.
+description: Plan authorized penetration testing and assurance, select assessment methods and tools, assess web, API, network, cloud and application coverage, prioritize findings, and verify remediation.
 ---
 
 # Penetration test assurance
@@ -33,6 +33,14 @@ When the authorized work includes executing a project, experiment, software, scr
 - **Scope and authorization.** Record written approval, the assessment objective, included systems and environments, exclusions, time window, third-party dependencies, data-handling rules, escalation contacts, and pause conditions. Resolve ownership and approvals for connected assets before treating them as covered. Use the scope to interpret every finding and coverage claim.
 - **Coverage and confidence.** Map reported coverage to critical assets, trust boundaries, data and business operations, and applicable control requirements. Ask the assessor to identify excluded, unavailable, and inconclusive areas. Treat assurance as specific to the environment, configuration, and time examined. [OWASP Application Security Verification Standard](https://asvs.owasp.org/)
 - **Severity and remediation.** Prioritize reported issues by business impact, affected data, reachability, and existing controls. Compare fixing the root cause, applying a temporary compensating control, and authorized risk acceptance. Record who owns each decision, the deadline, and the evidence required to close the finding.
+
+## Assessment patterns and tooling
+
+For a planned penetration test, authorized security assessment, or remediation retest, read [assessment patterns and tools](references/assessment-patterns.md). Select an assessment method and testing tools according to the agreed objectives, architecture, authorized targets and methods, risk, environment, and required evidence. Use current official documentation and applicable testing standards. Favor a focused combination of human review, automated checks, and representative control verification over redundant scanning.
+
+- Trace the assessment from scope and rules of engagement through asset inventory, test coverage, evidence review, findings, remediation, and retesting. Use the authorized environment and approved test accounts or fixtures. Coordinate active or intrusive methods with the agreed scope and pause conditions.
+- Match checks to the system being assessed, such as web and API authorization, infrastructure configuration, network exposure, identity boundaries, software dependencies, or business rules. Record coverage and confidence and identify any assumptions or missing evidence.
+- Treat automated findings as leads for review and confirm applicability with the relevant evidence or controlled assessor retest. Prioritize risk using severity, exposure, observed impact, likelihood, and existing controls. Produce actionable, reproducible remediation and closure criteria for owners.
 
 ## Review evidence and verify closure
 

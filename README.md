@@ -24,8 +24,8 @@ For standalone analysis or design requests, the skills ask the user to confirm s
 | [Backend engineering](engineering-agent-skills/backend-engineering/SKILL.md) | Node.js, TypeScript, Go (Golang), APIs, PostgreSQL, Redis, and distributed services |
 | [Rust engineering](engineering-agent-skills/rust-engineering/SKILL.md) | Ownership, concurrency, async systems, streaming, and performance |
 | [Web3 engineering](engineering-agent-skills/web3-engineering/SKILL.md) | Blockchain integrations, transaction safety, RPC, indexing, and finality |
-| [Defensive cybersecurity](engineering-agent-skills/defensive-cybersecurity/SKILL.md) | Trust boundaries, security reviews, hardening, and incident triage |
-| [Penetration test assurance](engineering-agent-skills/penetration-test-assurance/SKILL.md) | Assessment scope and authorization, findings, remediation, and closure |
+| [Defensive cybersecurity](engineering-agent-skills/defensive-cybersecurity/SKILL.md) | Threat modeling, secure design, DevSecOps, security controls, tooling selection, and incident triage |
+| [Penetration test assurance](engineering-agent-skills/penetration-test-assurance/SKILL.md) | Authorized assessment methods and tooling, coverage, risk prioritization, remediation, and retesting |
 | [DevOps and reliability](engineering-agent-skills/devops-reliability/SKILL.md) | Docker, CI/CD, observability, capacity, and recovery |
 | [Technical communication](engineering-agent-skills/technical-communication/SKILL.md) | Discovery, explanations, feedback, and executive or client presentations |
 | [Project documentation](engineering-agent-skills/project-documentation/SKILL.md) | Product-oriented and reproducible READMEs for projects, experiments, automation, and executed engineering work |
