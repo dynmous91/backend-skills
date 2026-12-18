@@ -44,6 +44,8 @@ Possible responsibilities are ingestion or dataset preparation, inference or age
 
 Organize the interface around user journeys and cohesive features. Follow the framework's route or screen conventions, colocate feature UI and state where appropriate, and define reusable design primitives when multiple features use them. Keep data access, server state, mutations, and authentication integration at appropriate boundaries. In a full-stack design, define API contracts and feature responsibilities across client and server; apply the backend guidance to server-side rules and persistence.
 
+Load `frontend-engineering` for frontend designs and implementations. Translate the business problem and actual backend workflow into a clear, simple interface. When the scope includes a feature-testing UI, use representative inputs, authoritative outcomes and service states so the UI can demonstrate and verify the requested functionality.
+
 Possible responsibilities include routes or screens, feature modules, shared UI components, API client or data-access code, state where needed, styles, and tests.
 
 - Choose rendering and state management using user interaction, data freshness, caching, accessibility, and delivery requirements. Keep local UI state local where practical and establish ownership for shared state.

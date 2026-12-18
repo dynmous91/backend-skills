@@ -25,6 +25,8 @@ When analyzing or designing software, include DevOps and measurable operational 
 
 When implementation is authorized, load and read `codebase-engineering/SKILL.md` before choosing the implementation structure or making code changes. If that skill is already active, use its instructions directly. Otherwise, invoke the installed `codebase-engineering` skill through the client's skill mechanism or read the sibling file `../codebase-engineering/SKILL.md` relative to this skill folder. Read the relevant section of its `references/domain-patterns.md` for the study case. Apply the relevant domain, ecosystem conventions, common patterns, and agreed quality targets; use established code and contracts for existing projects and verify complete behavior through normal entry points. If the skill files are unavailable, tell the user and apply these principles within the accessible context.
 
+When the confirmed scope includes a frontend, product interface, or feature-testing UI, load `frontend-engineering` and its relevant quality guidance using the companion-skill mechanism. Design the interface from the business requirements, user workflow, and actual backend or domain contracts. Verify the relevant feature through a clear, accessible, responsive UI when implementation and testing are authorized.
+
 When the authorized work includes executing a project, experiment, software, script, or automation that produces a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the template and update only relevant sections for incremental changes. A standalone analysis or design request uses its confirmed deliverables instead.
 
 ## Identify the project domain
@@ -40,7 +42,7 @@ Use the domain and existing conventions to select patterns. For examples and dom
 | AI or ML system | Data and model inputs, inference, tools, evaluations, versioning, cost and latency | `ai-engineering` |
 | Concurrent or streaming system | Ownership, event contracts, bounded work, ordering, recovery, resource lifetimes | `rust-engineering` when applicable |
 | Web3 system | RPC and chain adapters, transaction state, signing boundaries, finality, reconciliation | `web3-engineering` |
-| Frontend or mobile | User journeys, feature components, navigation, state, accessibility, network boundaries | Use the ecosystem's conventions |
+| Frontend or mobile | Business-oriented user journeys, feature-testing UI, backend contracts, navigation, state, accessibility and responsiveness | `frontend-engineering` |
 | Infrastructure, automation, or CLI | Reproducible configuration, execution entry points, dependency management, idempotency and recovery | `devops-reliability` |
 
 ## Select common patterns by purpose

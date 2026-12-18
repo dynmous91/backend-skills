@@ -25,6 +25,8 @@ When analyzing or designing software, include DevOps and measurable operational 
 
 When implementation is authorized, load and read `codebase-engineering/SKILL.md` before choosing the implementation structure or making code changes. If that skill is already active, use its instructions directly. Otherwise, invoke the installed `codebase-engineering` skill through the client's skill mechanism or read the sibling file `../codebase-engineering/SKILL.md` relative to this skill folder. Read the relevant section of its `references/domain-patterns.md` for the study case. Apply the relevant domain, ecosystem conventions, common patterns, and agreed quality targets; use established code and contracts for existing projects and verify complete behavior through normal entry points. If the skill files are unavailable, tell the user and apply these principles within the accessible context.
 
+When the confirmed scope includes a frontend, product interface, or feature-testing UI, load `frontend-engineering` and its relevant quality guidance using the companion-skill mechanism. Design the interface from the business requirements, user workflow, and actual backend or domain contracts. Verify the relevant feature through a clear, accessible, responsive UI when implementation and testing are authorized.
+
 When the authorized work includes executing a project, experiment, software, script, or automation that produces a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the template and update only relevant sections for incremental changes. A standalone analysis or design request uses its confirmed deliverables instead.
 
 ## Bring the relevant expertise together
@@ -36,6 +38,7 @@ Use this skill as the entry point for work that crosses domains. Frame the outco
 | Systems analysis and design | What workflow, business rules, actors, dependencies, and acceptance criteria must the design support? | `systems-analysis-design` |
 | Codebase engineering | Which project domain, idiomatic structure, common implementation patterns, executable entry points, and verification checks best serve the study case? | `codebase-engineering` |
 | Backend engineering | What must the API guarantee about compatibility, authorization, state, concurrency, retries, and durable effects? How does the existing Node.js, TypeScript, Go, or other stack behave? | `backend-engineering` |
+| Frontend engineering | How should the user journey, business rules and backend contracts appear in a simple, accessible, responsive, testable interface? | `frontend-engineering` |
 | Rust and performance | Where do ownership, resource lifetime, async work, backpressure, or streaming constraints affect correctness or capacity? | `rust-engineering` |
 | Data engineering | What are the source of truth, lineage, grain, freshness, and guarantees for replay, corrections, and published measures? | `data-engineering` |
 | AI engineering | What capability is needed, how does it compare with a simpler baseline, and what evidence supports the quality, privacy, latency, and cost tradeoff? | `ai-engineering` |
