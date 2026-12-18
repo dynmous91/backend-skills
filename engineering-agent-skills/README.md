@@ -31,9 +31,28 @@ Standalone analysis and design assignments start with user confirmation of scope
 
 ## Use in a project or another agent
 
-- **Codex** — Copy all of the named skill folders into `.agents/skills/` in the receiving repo, or install them together in your user skill directory. Invoke `$senior-problem-solving` as the entry point or `$skill-name` for a focused task. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
-- **Claude Code** — Copy all of the named skill folders into the receiving repo's `.claude/skills/` or your user skill directory. Verify that `codebase-engineering/SKILL.md` and its `references/domain-patterns.md` are present alongside the other skills. Invoke `/senior-problem-solving` as the entry point or `/skill-name` for a focused task. [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
-- **Claude Chat or Cowork** — Provide the relevant skill files and their references, or install the skills together if the client supports it. For implementation work, include `codebase-engineering` as well as the relevant domain skill.
-- **Other agents** — Use the client's documented skill directory. If the client has no skill loader, attach or paste the Markdown and ask the agent to apply it to your task.
+All clients use the same skill folders and reference files when you select this engineering collection or one of its skills for your task. Install the collection only in projects where you intend to use it.
+
+### Project-scoped installation
+
+For local development on macOS or Linux, run the installer from the repository root and specify the receiving project:
+
+```sh
+./engineering-agent-skills/install.sh /path/to/project
+```
+
+The installer links all named skill directories from the collection into the selected project's `.agents/skills/` and `.claude/skills/`. Keep the collection checkout available. Both clients read the same linked files. Existing skill folders with different sources are preserved and reported. To distribute the collection with a project, copy the named skill folders, including their reference files, into the project skill directories.
+
+### Activate the collection
+
+| Client | Location and activation |
+| --- | --- |
+| Codex | Project `.agents/skills/`. Invoke `$senior-problem-solving` or `$skill-name`. [Codex skills](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) |
+| Claude Code | Project `.claude/skills/`. Invoke `/senior-problem-solving` or `/skill-name`. [Claude Code skills](https://code.claude.com/docs/en/skills#choose-where-skills-load) |
+| Gemini CLI | Project `.agents/skills/` is a supported shared location. Use `/skills list` to confirm discovery and ask Gemini to use `senior-problem-solving`. Approve the skill activation in its UI when prompted. [Gemini CLI skills](https://geminicli.com/docs/cli/skills/) |
+| Other Agent Skills-compatible clients | Install the same collection in the client's documented skill directory and invoke the appropriate skill. [Agent Skills format](https://agentskills.io/specification) |
+| Chat or cloud clients | Upload or provide the relevant skill folders, references, and named companion skills through the client's supported mechanism. If there is no skill loader, attach the corresponding Markdown files and ask the model to apply them. Local file links are available to local clients. |
+
+For implementation tasks, verify that the client can discover and activate `codebase-engineering`, the domain skill, and `project-documentation`. The skill folder contains `SKILL.md` and its `references/domain-patterns.md`. Restart or refresh the client after installing new skills if needed.
 
 For project-specific variants, copy the folder and edit its Markdown. If the original and variant will be installed together, give the variant a distinct folder name and update the frontmatter `name` to match.
