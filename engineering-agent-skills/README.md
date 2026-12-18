@@ -9,6 +9,7 @@ Every skill contains the same [operating workflow](senior-problem-solving/SKILL.
 Start with [senior problem solving](senior-problem-solving/SKILL.md) when you want one skill to draw on the relevant domains. It includes a domain guide and can be used independently. Use the specialists below for additional depth or focused assignments.
 
 - For requirements and architecture, use [systems analysis and design](systems-analysis-design/SKILL.md). For bugs or unexplained behavior, use [debugging and investigation](debugging-investigation/SKILL.md).
+- For building or improving a codebase, use [codebase engineering](codebase-engineering/SKILL.md) with the relevant domain skill. It guides architecture patterns, idiomatic project structure, implementation, and verification based on the study case.
 - For quality, robustness, and release readiness, use [software QA](software-qa/SKILL.md). For authorized assessment scope, findings, remediation and control verification, use [penetration test assurance](penetration-test-assurance/SKILL.md).
 - For domain expertise, use [AI engineering](ai-engineering/SKILL.md), [data engineering](data-engineering/SKILL.md), [backend engineering](backend-engineering/SKILL.md), [Rust engineering](rust-engineering/SKILL.md), [Web3 engineering](web3-engineering/SKILL.md), [defensive cybersecurity](defensive-cybersecurity/SKILL.md), or [DevOps and reliability](devops-reliability/SKILL.md).
 - For stakeholder discussions, explanations, and presentations, use [technical communication](technical-communication/SKILL.md).
