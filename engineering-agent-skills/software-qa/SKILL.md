@@ -1,6 +1,6 @@
 ---
 name: software-qa
-description: Assess software quality and release readiness. Design risk-based tests for correctness, compatibility, performance, resilience, and security controls.
+description: Design and automate domain-specific software quality tests from business requirements and architecture. Verify functional behavior, performance, reliability, security controls, and engineering metrics through accessible test reports and monitoring dashboards.
 ---
 
 # Software quality assurance
@@ -27,6 +27,8 @@ When implementation is authorized, load and read `codebase-engineering/SKILL.md`
 
 When the confirmed scope includes a frontend, product interface, or feature-testing UI, load `frontend-engineering` and its relevant quality guidance using the companion-skill mechanism. Design the interface from the business requirements, user workflow, and actual backend or domain contracts. Verify the relevant feature through a clear, accessible, responsive UI when implementation and testing are authorized.
 
+When the confirmed work includes QA, test automation, or software performance evaluation, load `software-qa` using the companion-skill mechanism. Derive scenarios, metrics, thresholds, workload, and evidence from the study case, analysis, design, and actual system contracts. For authorized reusable QA automation or performance testing workflows, provide a reachable results report or monitoring UI tied to real test outcomes, including live monitoring when active test execution requires it.
+
 When the authorized work includes executing a project, experiment, software, script, or automation that produces a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the template and update only relevant sections for incremental changes. A standalone analysis or design request uses its confirmed deliverables instead.
 
 ## Common concepts and choices
@@ -38,12 +40,24 @@ When the authorized work includes executing a project, experiment, software, scr
 
 ## Test design pattern
 
-For a substantial feature, system, or release, document the test objectives and scope, requirements and risk priorities, test environment and representative fixtures, test levels, scenarios, expected results, and release or acceptance criteria. Map critical requirements to evidence using an existing test plan or a traceability table.
+For a substantial feature, system, or release, derive the test plan from the actual business problem, requirements, analysis, system design, API or data contracts, and agreed quality targets. Identify the workflows, state transitions, failure boundaries, workloads, and architectural assumptions that need verification. Resolve decision-critical missing requirements before defining pass thresholds. Document test objectives and scope, risk priorities, environment and representative fixtures, levels, scenarios, expected results, and release or acceptance criteria. Map critical requirements to evidence using an existing test plan or a traceability table.
 
 | Requirement or risk | Scenario and preconditions | Test inputs and steps | Expected outcome or threshold | Test level | Result and evidence |
 | --- | --- | --- | --- | --- | --- |
 
 Include normal, boundary, failure, recovery, and regression scenarios according to the risks. Identify performance, security, accessibility, and compatibility checks when they affect acceptance. Record setup and revision information, observed results, defects, coverage gaps, and the release decision. Update the plan as requirements and interfaces change.
+
+## Automated performance and software quality metrics
+
+Read [QA automation and monitoring](references/qa-automation-monitoring.md) when designing or implementing automated quality checks, performance experiments, or test result monitoring. Choose test workloads that reflect the study case and system architecture, including normal operation, representative concurrency, expected growth, and risk-relevant peak, failure, or sustained-load conditions. Select metrics and thresholds from the analysis and design and evaluate functional correctness and performance together. Preserve reproducible workloads, environment details, baseline comparisons, and actual results.
+
+Implement repeatable test execution using the project’s language, interfaces, existing test framework, and delivery workflow. Automate pass/fail checks for agreed acceptance thresholds and collect relevant application, dependency, and resource metrics during execution. Use an appropriate test runner, protocol-aware load generator, telemetry or profiler based on the expected system behavior and constraints. Validate measurement quality and distinguish test-tool failures from application failures.
+
+## Accessible test results and monitoring UI
+
+When implementing a reusable QA automation suite or performance testing workflow in the collection, provide an accessible browser-based report or monitoring interface for its real results. Select an existing runner's report, CI results view, performance tool's UI, observability dashboard, or a small purpose-built interface according to the required usability, test duration, metrics, and environment. Support live status and metric updates when tests need active monitoring, and preserve results for post-run analysis and comparison. Use `frontend-engineering` guidance for a purpose-built UI and keep the workflow simple and representative of the business and engineering questions.
+
+The interface should show meaningful test scenarios, execution state, test outcome, measured software metrics, agreed thresholds, relevant baseline comparisons, failures and evidence, with access to details. For authorized testing, verify the report or dashboard is reachable in the intended environment and populated by actual test results. Provide its location or launch instructions. A standalone QA analysis or design assignment documents the proposed reporting and measurement approach within its confirmed scope.
 
 ## Collect evidence and advise on release
 
