@@ -46,3 +46,31 @@ Choose a minimal set that covers the required controls. Establish actual impact 
 Treat security configuration as code. Use coherent, versioned policies and rules, descriptive names, explicit scope and severity thresholds, narrow permissions, redacted output, and ownership for triage. Integrate relevant checks at pull request, build, release, or scheduled intervals according to risk and the cost of delayed feedback. Define who can approve a time-bounded exception and the evidence needed to remove it. Apply `devops-reliability` guidance to deployment and policy configuration.
 
 Record the control, affected asset, evidence source and revision, expected behavior, observed result, severity or business impact, and remediation owner. Protect sensitive evidence and avoid logging authenticating material. Consider metrics such as critical control coverage, confirmed exposure by severity and age, remediation time, exception expiry, detection coverage and response time. Derive targets from the security objectives and business risk, and label unverified assumptions and planned tests.
+
+## Security monitoring dashboard
+
+Design the security interface around the responsibilities of security engineers, service owners, and decision makers. Choose the relevant views from the study case and authorized evidence. Keep critical risk and remediation status easy to understand, and provide supporting details for investigation and verification.
+
+| View | Useful information |
+| --- | --- |
+| Security overview | Actual control status, covered assets, confirmed exposures by severity and business impact, and outstanding remediation |
+| Assets and coverage | Environment, component or workload, last successful check, relevant control requirements, and unknown or unavailable coverage |
+| Findings | Affected asset or build, risk or severity, issue category, validation or confidence status, evidence reference, owner, age, and remediation deadline or status |
+| Alert and detection monitoring | Relevant events and alert state, affected asset, detection time, incident status, and authorized investigation or response references |
+| Trends and remediation | Open and resolved findings, aging, control coverage over time, exception expiry, remediation duration, and verification status |
+
+Use structured results from scanners, automated control tests, approved logs and telemetry, or authorized evidence imports. Normalize findings consistently, preserve upstream source identifiers, timestamps, scope and confidence, and deduplicate where the evidence supports equivalence. Make scan errors, stale telemetry, unknown status and unverified findings visible as distinct states. Never infer a control passes solely because a scan returned no findings.
+
+Consider existing native views or open-source and self-hosted candidates according to the use case:
+
+| Tool | Suitable UI purpose |
+| --- | --- |
+| [DefectDojo](https://docs.defectdojo.com/) | Centralized vulnerability findings, triage, remediation tracking, metrics, and supported scan imports |
+| [Wazuh dashboard](https://documentation.wazuh.com/current/user-manual/wazuh-dashboard/index.html) | Relevant host, security event, configuration, and detection monitoring |
+| [OpenSearch Dashboards](https://docs.opensearch.org/latest/dashboards/) | Query, explore, and visualize approved security events and structured results |
+| [Prowler](https://docs.prowler.com/introduction) | Cloud security and posture findings, with an interface where supported by the selected edition |
+| [Grafana OSS](https://grafana.com/oss/grafana/) | Security outcome and telemetry metrics where suitable data sources, alert rules, and access are established |
+
+Verify edition features, license, import formats, data retention, permissions, deployment requirements and operating cost. Prefer the smallest toolchain that provides the needed security visibility and evidence management. For a custom UI, use `frontend-engineering` guidance and stable finding or run identifiers; include the relevant risk information in text as well as visual severity indicators.
+
+Limit access by role and applicable asset or tenant scope. Protect evidence and scan artifacts, redact secrets and sensitive payloads, and use approved retention and export rules. If live checks are in scope, show execution and data freshness using actual runner state. Verify representative data flows, finding status changes, authorization, and report access. Hand off the actual authorized dashboard or report location with the relevant configuration and access information.

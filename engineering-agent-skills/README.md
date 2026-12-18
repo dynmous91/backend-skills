@@ -26,6 +26,8 @@ Standalone analysis and design assignments start with user confirmation of scope
 | Experiment design | [Senior problem solving](senior-problem-solving/SKILL.md#experiment-design-pattern) |
 | Root cause analysis | [Debugging and investigation](debugging-investigation/SKILL.md#root-cause-analysis-rca-pattern) |
 | Threat modeling | [Defensive cybersecurity](defensive-cybersecurity/SKILL.md#threat-modeling-pattern) |
+| Security monitoring and findings UI | [Defensive cybersecurity](defensive-cybersecurity/SKILL.md#security-monitoring-and-findings-ui) |
+| Penetration-test results and assessment UI | [Penetration test assurance](penetration-test-assurance/SKILL.md#penetration-test-results-and-assessment-ui) |
 | Test design | [Software QA](software-qa/SKILL.md#test-design-pattern) |
 | Automated performance testing and accessible QA results monitoring | [Software QA](software-qa/SKILL.md#automated-performance-and-software-quality-metrics) |
 | Operational runbook | [DevOps and reliability](devops-reliability/SKILL.md#operational-runbook-pattern) |

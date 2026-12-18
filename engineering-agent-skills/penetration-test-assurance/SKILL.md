@@ -1,6 +1,6 @@
 ---
 name: penetration-test-assurance
-description: Plan authorized penetration testing and assurance, select assessment methods and tools, assess web, API, network, cloud and application coverage, prioritize findings, and verify remediation.
+description: Plan authorized penetration testing and assurance, select assessment methods and tools, assess web, API, network, cloud and application coverage through accessible results interfaces, prioritize findings, and verify remediation.
 ---
 
 # Penetration test assurance
@@ -31,6 +31,8 @@ When the confirmed scope includes a frontend, product interface, or feature-test
 
 When the confirmed work includes QA, test automation, or software performance evaluation, load `software-qa` using the companion-skill mechanism. Derive scenarios, metrics, thresholds, workload, and evidence from the study case, analysis, design, and actual system contracts. For authorized reusable QA automation or performance testing workflows, provide a reachable results report or monitoring UI tied to real test outcomes, including live monitoring when active test execution requires it.
 
+When the confirmed scope includes reusable defensive security monitoring, security assessment automation, or penetration-test reporting, load `defensive-cybersecurity` or `penetration-test-assurance` as appropriate. Provide an accessible, authorized monitoring or findings interface backed by actual security evidence, with relevant scope, coverage, risk, validation state, and remediation or retest status. Use live progress where the authorized workflow and tooling require it. Keep sensitive findings and evidence within approved access boundaries.
+
 When the authorized work includes executing a project, experiment, software, script, or automation that produces a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the template and update only relevant sections for incremental changes. A standalone analysis or design request uses its confirmed deliverables instead.
 
 ## Common concepts and choices
@@ -47,6 +49,13 @@ For a planned penetration test, authorized security assessment, or remediation r
 - Trace the assessment from scope and rules of engagement through asset inventory, test coverage, evidence review, findings, remediation, and retesting. Use the authorized environment and approved test accounts or fixtures. Coordinate active or intrusive methods with the agreed scope and pause conditions.
 - Match checks to the system being assessed, such as web and API authorization, infrastructure configuration, network exposure, identity boundaries, software dependencies, or business rules. Record coverage and confidence and identify any assumptions or missing evidence.
 - Treat automated findings as leads for review and confirm applicability with the relevant evidence or controlled assessor retest. Prioritize risk using severity, exposure, observed impact, likelihood, and existing controls. Produce actionable, reproducible remediation and closure criteria for owners.
+
+## Penetration-test results and assessment UI
+
+For authorized reusable assessment automation or an engagement results workflow, provide an accessible dashboard, secure report viewer, or findings-management interface with real assessment evidence. Select the interface using [assessment UI patterns and tools](references/assessment-patterns.md#assessment-results-interface). Prefer existing assessment reporting or vulnerability-management capabilities when suitable; apply `frontend-engineering` to any custom interface.
+
+- Show authorized scope, environment and revision, test coverage, assessment or scan execution state, findings by severity and validation status, business impact, remediation ownership, residual risk, and retest outcomes. Distinguish untested, excluded, inconclusive, and successful checks. Include timestamps and evidence references and live progress only where available from the assessment tools.
+- Protect target information and detailed findings using the agreed access and evidence-handling model. If scan execution is included in the authorized scope, restrict controls to approved targets, methods and permissions, and make execution status and stop or pause conditions visible. Show actual results from the assessment runner or documented assessor evidence. Verify intended users can access and understand the report or dashboard and provide the access location or launch instructions. A design-only assignment describes these views and constraints.
 
 ## Review evidence and verify closure
 

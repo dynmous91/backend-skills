@@ -1,6 +1,6 @@
 ---
 name: defensive-cybersecurity
-description: Design, implement, and assess defensive security controls for applications, cloud, infrastructure, software supply chains, and operations. Use for threat modeling, DevSecOps, security reviews, hardening, and incident triage.
+description: Design, implement, and assess defensive security controls for applications, cloud, infrastructure, software supply chains, and operations. Use for threat modeling, DevSecOps, security monitoring dashboards, security reviews, hardening, and incident triage.
 ---
 
 # Defensive cybersecurity
@@ -31,6 +31,8 @@ When the confirmed scope includes a frontend, product interface, or feature-test
 
 When the confirmed work includes QA, test automation, or software performance evaluation, load `software-qa` using the companion-skill mechanism. Derive scenarios, metrics, thresholds, workload, and evidence from the study case, analysis, design, and actual system contracts. For authorized reusable QA automation or performance testing workflows, provide a reachable results report or monitoring UI tied to real test outcomes, including live monitoring when active test execution requires it.
 
+When the confirmed scope includes reusable defensive security monitoring, security assessment automation, or penetration-test reporting, load `defensive-cybersecurity` or `penetration-test-assurance` as appropriate. Provide an accessible, authorized monitoring or findings interface backed by actual security evidence, with relevant scope, coverage, risk, validation state, and remediation or retest status. Use live progress where the authorized workflow and tooling require it. Keep sensitive findings and evidence within approved access boundaries.
+
 When the authorized work includes executing a project, experiment, software, script, or automation that produces a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the template and update only relevant sections for incremental changes. A standalone analysis or design request uses its confirmed deliverables instead.
 
 ## Assess controls and prioritize risk
@@ -57,6 +59,13 @@ For security design, implementation, or review, read the relevant sections of [s
 - Use risk-driven threat modeling, secure defaults, least privilege, defense in depth, and secure development practices. Identify where each control is enforced, how its behavior is verified, and who owns ongoing operation.
 - Integrate appropriate security checks into development, CI/CD, artifact creation and deployment. Make rules, severity gates, exceptions, and configuration maintainable and traceable to the actual security requirement. Extend visibility to deployed infrastructure and runtime events when the study case requires it.
 - Select metrics that reflect real risk and the effectiveness of controls, such as coverage of critical assets, confirmed exploitable exposure, remediation age, and detection or recovery time. Prioritize verified impact and exposure. Track findings to remediation and repeatable validation.
+
+## Security monitoring and findings UI
+
+For authorized reusable defensive security automation or operational security monitoring, provide an accessible security dashboard, findings interface, or generated browser-based report populated by actual security evidence. Define its purpose from the study case, assets, trust boundaries, applicable controls, security objectives, and the decisions its audience must make. Use [security dashboard patterns and tools](references/security-engineering.md#security-monitoring-dashboard) to select an existing security tool's native UI, integrated findings platform, or a compact purpose-built interface with `frontend-engineering` guidance.
+
+- Display the relevant assets and environment, coverage and telemetry freshness, control status, confirmed versus unverified findings, risk and severity, affected components, remediation ownership and age, and applicable alerts or security trends. Provide filters and evidence drill-down where they support review; use live updates for active monitoring when appropriate. Display only authorized and appropriately redacted data.
+- Connect the UI to structured real findings and telemetry. Keep finding identity, source, scope, confidence, timestamps, remediation and verification status traceable. Separate evidence-gathering progress from control compliance or finding confirmation. Verify the interface is reachable by intended users and reflects current results. Provide the actual report path, dashboard URL or approved access and run instructions. For analysis or design requests, describe the interface and its evidence model within the confirmed scope.
 
 ## Common concepts and choices
 
