@@ -23,6 +23,8 @@ After confirmation, use `systems-analysis-design` for the relevant analysis/desi
 
 When analyzing or designing software, include DevOps and measurable operational quality as part of the architecture. Apply relevant `devops-reliability` guidance to deployment, CI/CD, infrastructure, observability, recoverability, and operating cost. Evaluate options against product outcomes, performance and resource efficiency under expected workloads, reliability, security and correctness, delivery quality, and maintenance effort as applicable. Determine the relative importance and targets from the requirements, baseline, workload, growth, and constraints. Evaluate performance even for small workloads; justify any lower priority with relevant evidence or agreed requirements. Record proposed targets, estimates, measured results, and planned verification accurately in the agreed deliverables.
 
+When implementation is authorized, use `codebase-engineering` to create or improve the codebase according to the actual study case, relevant domain, ecosystem conventions, and agreed quality targets. Select common patterns and structure that solve the problem with justified complexity, and verify the complete behavior through its normal entry points. Use established code and contracts for existing projects.
+
 When the authorized work includes executing a project, experiment, software, script, or automation that produces a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the template and update only relevant sections for incremental changes. A standalone analysis or design request uses its confirmed deliverables instead.
 
 ## Bring the relevant expertise together
@@ -32,6 +34,7 @@ Use this skill as the entry point for work that crosses domains. Frame the outco
 | Domain | Questions and checks to bring into the work | Optional specialist |
 | --- | --- | --- |
 | Systems analysis and design | What workflow, business rules, actors, dependencies, and acceptance criteria must the design support? | `systems-analysis-design` |
+| Codebase engineering | Which project domain, idiomatic structure, common implementation patterns, executable entry points, and verification checks best serve the study case? | `codebase-engineering` |
 | Backend engineering | What must the API guarantee about compatibility, authorization, state, concurrency, retries, and durable effects? How does the existing Node.js, TypeScript, Go, or other stack behave? | `backend-engineering` |
 | Rust and performance | Where do ownership, resource lifetime, async work, backpressure, or streaming constraints affect correctness or capacity? | `rust-engineering` |
 | Data engineering | What are the source of truth, lineage, grain, freshness, and guarantees for replay, corrections, and published measures? | `data-engineering` |

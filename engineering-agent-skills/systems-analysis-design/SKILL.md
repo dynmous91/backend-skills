@@ -23,6 +23,8 @@ After confirmation, use `systems-analysis-design` for the relevant analysis/desi
 
 When analyzing or designing software, include DevOps and measurable operational quality as part of the architecture. Apply relevant `devops-reliability` guidance to deployment, CI/CD, infrastructure, observability, recoverability, and operating cost. Evaluate options against product outcomes, performance and resource efficiency under expected workloads, reliability, security and correctness, delivery quality, and maintenance effort as applicable. Determine the relative importance and targets from the requirements, baseline, workload, growth, and constraints. Evaluate performance even for small workloads; justify any lower priority with relevant evidence or agreed requirements. Record proposed targets, estimates, measured results, and planned verification accurately in the agreed deliverables.
 
+When implementation is authorized, use `codebase-engineering` to create or improve the codebase according to the actual study case, relevant domain, ecosystem conventions, and agreed quality targets. Select common patterns and structure that solve the problem with justified complexity, and verify the complete behavior through its normal entry points. Use established code and contracts for existing projects.
+
 When the authorized work includes executing a project, experiment, software, script, or automation that produces a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the template and update only relevant sections for incremental changes. A standalone analysis or design request uses its confirmed deliverables instead.
 
 ## Analyze the current system

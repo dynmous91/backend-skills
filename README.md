@@ -8,7 +8,7 @@ Each skill explains common real-world concepts, compares viable approaches, and 
 
 Start with the problem, existing context, and requirements. Compare approaches and the capabilities they need before evaluating specific tools. Named technologies illustrate candidates or existing stacks. When a tool choice is in scope, weigh evidence, compatibility, operational ownership, cost, and migration tradeoffs.
 
-All fourteen skills use the same [operating workflow](engineering-agent-skills/senior-problem-solving/SKILL.md#shared-operating-workflow). They frame the request, establish evidence, choose an approach, verify the work, and report the result. Domain sections supply the specialized concepts and checks within that workflow.
+All fifteen skills use the same [operating workflow](engineering-agent-skills/senior-problem-solving/SKILL.md#shared-operating-workflow). They frame the request, establish evidence, choose an approach, verify the work, and report the result. Domain sections supply the specialized concepts and checks within that workflow.
 
 For standalone analysis or design requests, the skills ask the user to confirm scope and deliverables before proceeding. Full [analysis and design documents](engineering-agent-skills/systems-analysis-design/SKILL.md#preferred-analysis-and-design-artifacts) are the default within the confirmed scope. Use additional experiment, investigation, security, test design, operational, or documentation patterns when the requested work calls for them.
 
@@ -16,6 +16,7 @@ For standalone analysis or design requests, the skills ask the user to confirm s
 | --- | --- |
 | [Senior problem solving](engineering-agent-skills/senior-problem-solving/SKILL.md) | Computer science, data analysis, and business decisions |
 | [Systems analysis and design](engineering-agent-skills/systems-analysis-design/SKILL.md) | Requirements, current workflows, architecture, data flow, and acceptance criteria |
+| [Codebase engineering](engineering-agent-skills/codebase-engineering/SKILL.md) | Simple, robust implementation and idiomatic project structure adapted to the study case and domain |
 | [Debugging and investigation](engineering-agent-skills/debugging-investigation/SKILL.md) | Reproduction, competing hypotheses, causal evidence, and regression verification |
 | [Software QA](engineering-agent-skills/software-qa/SKILL.md) | Risk-based coverage, functional and non-functional testing, resilience, and release readiness |
 | [AI engineering](engineering-agent-skills/ai-engineering/SKILL.md) | Model behavior, evaluation, LLM workflows, data quality, and operations |
