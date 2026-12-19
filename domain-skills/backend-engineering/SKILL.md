@@ -1,6 +1,6 @@
 ---
 name: backend-engineering
-description: Analyze, design, implement, refactor, review, and debug backend applications, APIs, workers, integrations, and distributed systems across languages, frameworks, runtimes, databases, and infrastructure.
+description: Analyze, design, implement, document, refactor, review, and debug backend applications, APIs, workers, integrations, and distributed systems across languages, frameworks, runtimes, databases, and infrastructure.
 ---
 
 # Backend engineering
@@ -62,6 +62,15 @@ Treat the business problem as the source of structure, not a pattern catalog. Us
 
 When backend and consumer work is coordinated independently, treat the agreed API or event contract as the integration boundary. Establish the current schema, required state changes, compatibility and failure semantics before implementation. Validate both producer and consumer against the same contract revision; include permission failures, duplicate or conflicting requests, and existing-client regression cases as warranted.
 
+## Backend contract documentation and accessibility
+
+For authorized implementation or material changes to consumable backend interfaces and outputs, produce or update versioned, machine-readable contracts where a suitable format exists and a reachable, human-readable developer reference using established tooling. Read [references/backend-contract-documentation.md](references/backend-contract-documentation.md) for the required information, tool selection, traceability example, and verification gate. This applies to HTTP APIs, RPC, events, streams, webhooks, jobs, data/file outputs, and other consumer-facing contracts, not solely REST. Reuse the existing documentation platform rather than building a custom UI by default.
+
+- Start from confirmed requirements, analysis, use cases, business rules, and acceptance criteria; trace operations and meaningful request/input, response/output, error, and metadata fields (including headers/envelopes) to those sources. Record unresolved requirements and distinguish proposed from implemented or verified behavior. Do not invent fields, limits, response codes, or metadata to populate a template.
+- Explain each operation's business intent and the meaning, validation, examples, and semantics of each relevant field, including failure and edge cases. Document interface-level metadata (owner, version, audience, requirement references) separately from runtime metadata; ensure both are visible and understandable in the rendered reference. Use standard schema descriptions and approved extension fields or linked documentation where the renderer cannot display required information.
+- Generate the reference from the authoritative contract or implementation, avoid independently maintained duplicate schemas, validate compatibility and examples, and check documented behavior against the actual producer and relevant consumers. Include reproducible access instructions and verification evidence in the existing project README or appropriate developer entry point.
+- For analysis/design-only work, define proposed contracts and documentation/access decisions within the agreed deliverables without deploying a documentation service. For implementation work, a reachable, accurate reference is part of completion for in-scope interfaces; explicitly report any unverified access, undocumented surface, or deferred work. Restrict access and interactive execution to authorized environments and never expose sensitive values or internal-only metadata by default.
+
 ## Common concepts and choices
 
 - **Request and work boundaries.** A synchronous API suits work that must return a result within the caller's budget. A durable background job suits longer or bursty work that must survive process failure. Events suit independent consumers that can act after a commit. Compare response time, ordering, deduplication, cancellation, and how clients track completion.
@@ -86,7 +95,7 @@ Set the API contract, transaction and persistence guarantees, concurrency model,
 
 ### API protocol choices
 
-- **REST and OpenAPI.** Consider a resource-oriented HTTP API when external clients need broad interoperability and explicit status, caching, and retry contracts. Use OpenAPI as a machine-readable contract and Swagger tooling when documentation or client validation needs it. Check contract drift, compatibility, pagination, errors, and safe retries. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html) · [OpenAPI specification](https://spec.openapis.org/oas/latest.html)
+- **REST and OpenAPI.** Consider a resource-oriented HTTP API when external clients need broad interoperability and explicit status, caching, and retry contracts. Use OpenAPI as a machine-readable contract and an existing documentation renderer such as Swagger UI for applicable HTTP contracts; follow the backend contract documentation requirements above. Check contract drift, compatibility, pagination, errors, and safe retries. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html) · [OpenAPI specification](https://spec.openapis.org/oas/latest.html)
 - **gRPC and Protobuf.** Consider generated, typed clients when consumers can coordinate a schema and runtime, or when the interaction needs RPC streaming. Verify deadline and cancellation propagation, load balancer behavior, and backward-compatible field evolution. [gRPC introduction](https://grpc.io/docs/what-is-grpc/introduction/)
 - **GraphQL.** Consider a schema-driven API when clients need different views of related data, including a backend for frontend. Budget query cost, enforce authorization where data is resolved, check batching and N+1 queries, and plan schema deprecation. [GraphQL documentation](https://graphql.org/learn/)
 
