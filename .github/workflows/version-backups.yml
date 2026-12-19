@@ -1,0 +1,117 @@
+name: Version backup
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  backup:
+    if: ${{ !github.event.created && !github.event.deleted && !github.event.forced }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_BRANCH: developments
+      VERSION_PREFIX: v1.0.
+    steps:
+      - name: Backup pre-merge main to the next version branch
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import time
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          source = os.environ["SOURCE_BRANCH"]
+          prefix = os.environ["VERSION_PREFIX"]
+          pattern = re.compile(r"^refs/heads/" + re.escape(prefix) + r"(0|[1-9][0-9]*)$")
+          event = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
+          before, after = event["before"], event["after"]
+
+          def get_pages(path):
+              result = subprocess.run(
+                  ["gh", "api", "--paginate", "--slurp", path],
+                  check=True, capture_output=True, text=True,
+              )
+              return [item for page in json.loads(result.stdout) for item in page]
+
+          def matching_prs():
+              return [
+                  pr for pr in get_pages(f"repos/{repo}/commits/{after}/pulls?per_page=100")
+                  if pr.get("merged_at")
+                  and pr.get("merge_commit_sha") == after
+                  and pr["base"]["ref"] == "main"
+                  and pr["head"]["ref"] == source
+                  and (pr["head"].get("repo") or {}).get("full_name") == repo
+              ]
+
+          def version_refs():
+              return {
+                  int(match.group(1)): ref["object"]["sha"]
+                  for ref in get_pages(f"repos/{repo}/git/matching-refs/heads/{prefix}")
+                  if (match := pattern.fullmatch(ref["ref"]))
+              }
+
+          def create_ref(version):
+              return subprocess.run(
+                  ["gh", "api", "--method", "POST", f"repos/{repo}/git/refs", "--input", "-"],
+                  input=json.dumps({"ref": f"refs/heads/{prefix}{version}", "sha": before}),
+                  capture_output=True, text=True,
+              )
+
+          def summary(message):
+              print(message)
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+                  out.write(message + "\n")
+
+          # GitHub can take a short time to associate the merged PR with its commit.
+          prs = []
+          for attempt in range(5):
+              prs = matching_prs()
+              if prs:
+                  break
+              if attempt < 4:
+                  time.sleep(3 * (attempt + 1))
+          if not prs:
+              summary(f"Skipped: main push {after} is not a confirmed merge from {source}.")
+              raise SystemExit(0)
+
+          # Copy the old main SHA from the push payload, not the merged commit.
+          # Create-only refs avoid ever replacing an existing backup. Retrying
+          # after a collision keeps simultaneous merges from claiming the same version.
+          for attempt in range(10):
+              refs = version_refs()
+              existing = next((number for number, sha in sorted(refs.items()) if sha == before), None)
+              if existing is not None:
+                  summary(f"Already backed up {before} as {prefix}{existing}. No changes.")
+                  break
+
+              number = max(refs, default=0) + 1
+              result = create_ref(number)
+              if result.returncode == 0:
+                  summary(
+                      f"Created branch {prefix}{number} at pre-merge main {before}; "
+                      f"main is now {after} (PR #{prs[0]['number']})."
+                  )
+                  break
+
+              # Only retry if another run actually created the candidate ref.
+              observed = version_refs()
+              if number not in observed:
+                  raise RuntimeError(f"Unable to create {prefix}{number}: {result.stderr.strip()}")
+              if observed[number] == before:
+                  summary(f"Already backed up {before} as {prefix}{number}. No changes.")
+                  break
+              if attempt < 9:
+                  time.sleep(1)
+          else:
+              raise RuntimeError("Could not allocate a version after 10 branch creation attempts.")
+          PY
