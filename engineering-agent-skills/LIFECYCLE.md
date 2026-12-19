@@ -17,6 +17,14 @@ Use this note to select the right engineering skills for a project, feature, exp
 
 Use `project-documentation` throughout execution to maintain the README and reproducible instructions. Return to discovery, analysis or design whenever a new requirement, incident, measurement or risk warrants a change.
 
+## Execution strategy
+
+Use the shared operating workflow once across the selected skills. For an existing system, explore its code and contracts before settling design choices; classify material changes as clean fit, no established pattern, or pattern conflict. Resolve consequential decisions with the user under the applicable scope and approval rules.
+
+- **Focused work:** handle directly with evidence and relevant checks.
+- **Complex independent work:** when delegation is authorized and available, coordinate read-only explorers, scoped implementers and independent reviewers. Agree on cross-component contracts before parallel implementation and isolate concurrent writes.
+- **Delivery:** verify actual behavior against acceptance criteria, report checks and side effects, distinguish unresolved risks, and keep decisions in existing authorized project records. Use manual acceptance testing when real user or environment validation is needed.
+
 ## Security and engineering metrics throughout the cycle
 
 - **Design:** Threat model, trust boundaries, functional requirements, performance budgets, service objectives and acceptance criteria.

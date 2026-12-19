@@ -4,7 +4,7 @@ Each skill consists of a named folder containing `SKILL.md` and any supporting r
 
 Apply the concepts and decision criteria to the problem first. Evaluate named tools as candidates when the task calls for a technology decision or the existing environment already uses them.
 
-Every skill contains the same [operating workflow](senior-problem-solving/SKILL.md#shared-operating-workflow) so it works independently. When updating the shared behavior in this collection, apply the same change to every copy.
+Every skill contains the same [operating workflow](senior-problem-solving/SKILL.md#shared-operating-workflow) so it works independently. When updating the shared behavior in this collection, apply the same change to every copy. The workflow follows evidence-led discovery, architectural pattern fit, scoped decisions, contract-first coordination, implementation, independent verification, and evidence-based reporting. It scales from a single agent to coordinated specialists only when delegation is authorized and worthwhile.
 
 Start with [senior problem solving](senior-problem-solving/SKILL.md) when you want one skill to draw on the relevant domains. It includes a domain guide and can be used independently. Use the specialists below for additional depth or focused assignments.
 
