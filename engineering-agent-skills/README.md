@@ -31,6 +31,20 @@ The [engineering lifecycle quick reference](LIFECYCLE.md) maps development and m
 - For stakeholder discussions, explanations, and presentations, use [technical communication](technical-communication/SKILL.md).
 - For project and experiment READMEs, use [project documentation](project-documentation/SKILL.md). It covers execution, architecture, results, and reproducibility.
 
+## Five engineering principles
+
+The collection adopts the useful engineering practices behind a CTO-style orchestration workflow without forcing a CTO role or multi-agent execution on routine work.
+
+| Area | What the collection implements |
+| --- | --- |
+| Skill architecture | Explicit role, responsibilities, shared stages, decision rules, scope guardrails, evidence-based output, and capability-based routing when needed. |
+| Engineering methodology | Explore before acting, verify claims, assess pattern fit, compare alternatives against shared criteria, and recommend a justified approach. |
+| Multi-agent orchestration | Optional complexity-based decomposition, scoped explorer/implementer/reviewer briefs, independent work isolation, contract-first coordination and accountable integration. |
+| Quality assurance and governance | Acceptance criteria, authorization gates, compatibility and contract checks, independent verification, risk-based review, side-effect reporting, and user acceptance testing when required. |
+| Context and knowledge management | Context isolation, decision persistence, progress tracking, outcome feedback, and evidence-preserving compression and resume. |
+
+These are operating principles, not mandatory output sections. A straightforward request uses only the relevant guidance; a cross-system project applies the shared workflow, relevant domain skills and orchestration depth appropriate to its scope.
+
 ## Engineering artifact patterns
 
 Standalone analysis and design assignments start with user confirmation of scope, deliverable, depth, and location. Full documents are the default for the requested phase. Select the additional patterns relevant to the confirmed scope and reuse existing project documentation when possible.

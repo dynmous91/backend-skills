@@ -49,4 +49,13 @@ Supply both sides the same contract revision. If one side requires a change, ide
 
 For work likely to outlive the immediate context, use [context management](references/context-management.md) for context isolation, decision persistence, progress state, outcome feedback, compression and resume checks. Keep task and decision records in existing authorized project artifacts or transient working context; no unnecessary project files or unrelated persistent memory.
 
-Finish with the actual task state, accepted outcomes, evidence, discrepancies, side effects and handoff action. Include revision details and explicitly report checks that were not performed.
+## Quality gates and delivery
+
+For substantial coordinated implementation, define completion by observable requirements, not by how many agents have finished. Apply only relevant gates:
+
+1. **Scope and design:** decision-critical requirements, approved constraints and cross-component contracts are settled; apply the collection's authorization rules.
+2. **Implementation:** inspect actual changes, integration compatibility and deviations from the agreed design; protect existing work.
+3. **Verification:** review prioritized risks with suitable checks (correctness, data integrity, security, regressions and pattern fit). For a substantial change, use a separate evidence-driven review or authorized independent reviewer and retest resolved findings.
+4. **Handoff:** state what is verified, failed or blocked, what remains a judgement call, and which release or acceptance decision belongs to the user or operator.
+
+Finish with the actual task state, branches/revisions where applicable, check results, side effects, material decisions, pattern fit and any unresolved work. Explicitly identify unperformed checks. When manual acceptance testing is needed, provide a short list of user journeys with expected outcomes, the intended environment and remaining sign-off; do not enable flags, change shared environments or deploy without the required authorization.

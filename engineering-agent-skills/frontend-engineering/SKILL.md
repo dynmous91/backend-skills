@@ -47,6 +47,8 @@ Map each critical user journey to the actual feature, relevant API or event, req
 
 For a backend-focused study case, consider a compact feature-testing UI where the deliverable calls for a visual interface. Design it to show the user's problem, meaningful domain inputs and outputs, process state, and observed service behavior. Select screens, data presentation, and controls that match the domain, such as an order flow, data pipeline results, real-time market feed, or document-processing journey. Deliver only the agreed UI scope.
 
+When frontend and service work run separately, use the same agreed and versioned contract for request validation, response interpretation, lifecycle states and error handling. Isolate mock-backed development from real integration evidence; verify the normal and rejected paths against the actual service when authorized. Report any contract drift rather than silently compensating for it in the UI.
+
 ## Design the user experience
 
 - Identify the target users, tasks, required information, entry points, expected outcomes, supported devices, and constraints. Clarify whether the deliverable is a production interface, a functional feature demonstration, a prototype, or a usability review.

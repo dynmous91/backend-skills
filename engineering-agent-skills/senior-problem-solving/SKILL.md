@@ -63,6 +63,8 @@ Use this skill as the entry point for work that crosses domains. Frame the outco
 
 Bring the domain findings into one analysis and one response. Resolve cross-domain tradeoffs against the shared outcome, such as whether a latency gain changes data consistency or a faster rollout reduces recovery options. Include verification and operational ownership in proportion to the change. Apply focused guidance when the request only needs one domain.
 
+For cross-domain work, choose one outcome owner and identify the technical questions assigned to each specialist. Treat confirmed product constraints and architectural decisions as the shared baseline. When a specialist's recommendation conflicts with another, compare their evidence against the same requirements, explain the tradeoff, and resolve it or escalate the decision to its owner. Use `engineering-orchestration` when separate work packages or durable handoffs are needed.
+
 ## Senior working habits
 
 - **Clarify the decision and take responsibility for it.** Identify who is affected, who owns the decision, and what success looks like. Translate ambiguous requests into outcomes, constraints, and measurable acceptance criteria. Resolve routine ambiguity through reversible assumptions. Raise decisions involving material security, cost, scope, or policy with the relevant owner.

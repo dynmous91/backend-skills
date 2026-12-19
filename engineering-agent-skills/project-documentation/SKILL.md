@@ -47,6 +47,8 @@ When the authorized work includes executing a project, experiment, software, scr
 - Use the full template for substantial projects. Adapt it for small tools and experiments, preserving the sections that answer a reader's questions. An experiment may use its hypothesis, method, workload, and evaluation criteria in place of product-oriented details.
 - When the project has analysis, design, experiment, decision, test, threat-model, or runbook documents, link the relevant records from the README. Summarize the implemented behavior and verified results there and maintain detailed reasoning and procedures in their source documents.
 
+For multi-stage or delegated delivery, link existing decision records, shared contracts, task state and verification evidence from the README where they improve reproducibility. Keep accepted decisions distinct from proposals and measured results distinct from estimates. Use the orchestration context-management guidance for a resumable handoff; do not add a parallel tracker or duplicated decision record merely to satisfy a format.
+
 ## Preferred README structure
 
 Use this section order for a substantial project. Merge overlapping sections, retain established headings when editing an existing README, and omit sections that are genuinely inapplicable. Add relevant testing, deployment, troubleshooting, or experiment-method sections when needed for reproducibility.

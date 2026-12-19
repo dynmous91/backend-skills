@@ -45,6 +45,8 @@ When the authorized work includes executing a project, experiment, software, scr
 - **Choose an approach.** Trace a relevant end-to-end path and look for the first point where a required invariant breaks. Rank hypotheses by fit to the available evidence. Choose the smallest safe experiment that makes competing hypotheses predict different results, and change one factor at a time where feasible.
 - **Verify.** Confirm the diagnosis with an independent signal or show why the evidence supports the mechanism. If implementing a fix, demonstrate the same failure case and a representative normal path before and after. For intermittent issues, repeat relevant conditions and state the observation window and remaining uncertainty.
 
+For a long or interrupted investigation, retain a compact evidence ledger: hypothesis, predicted observation, checked revision/environment, result, and remaining uncertainty. Mark rejected or superseded hypotheses rather than restarting them blindly. Verify any delegated investigation against the original trace or reproduction before treating its explanation as established.
+
 ## Common concepts and choices
 
 - **Minimal reproduction versus production comparison.** Reduce input and dependencies for deterministic failures while preserving the trigger. Compare affected and unaffected cohorts when behavior depends on traffic, data, configuration, or timing that a local reproduction misses. Keep the control close to the failing environment and record differences that could change the result.

@@ -45,6 +45,8 @@ When the authorized work includes executing a project, experiment, software, scr
 - Compare modular services and microservices based on team ownership, isolation, traffic, deployability, consistency, and the cost of operating more boundaries. Recommend a split when those benefits justify network and coordination overhead. Document failure behavior at each new dependency.
 - Identify the authority for durable business state and the consistency and access patterns it must support. For relational stores, review constraints, transactions, isolation, indexes, query plans, lock waits, and connection budgets across replicas. If a cache or limiter is needed, define expiry, eviction, invalidation, and behavior when it is unavailable. Separate database time from waiting in application queues or connection pools.
 
+When backend and consumer work is coordinated independently, treat the agreed API or event contract as the integration boundary. Establish the current schema, required state changes, compatibility and failure semantics before implementation. Validate both producer and consumer against the same contract revision; include permission failures, duplicate or conflicting requests, and existing-client regression cases as warranted.
+
 ## Common concepts and choices
 
 - **Request and work boundaries.** A synchronous API suits work that must return a result within the caller's budget. A durable background job suits longer or bursty work that must survive process failure. Events suit independent consumers that can act after a commit. Compare response time, ordering, deduplication, cancellation, and how clients track completion.

@@ -63,6 +63,10 @@ Use the domain and existing conventions to select patterns. For examples and dom
 - Prefer ordinary language constructs and standard library or framework capabilities. Extract cohesive functions and types when they improve comprehension or enforce invariants. Keep interfaces close to their consumers and abstractions justified by real variation or dependency boundaries. Favor explicit control flow, meaningful names, typed or validated contracts, and clear error handling.
 - Use existing implementation patterns and production contracts when extending a codebase. Simplify an established design incrementally where the benefit is evidenced. Preserve backward compatibility, data integrity, and behavior expected by existing callers.
 
+### Assess pattern fit against the repository
+
+For a material extension, locate a comparable existing feature and its entry point, module boundary, contracts and tests. Record the specific files that establish the pattern. If the feature fits, reuse those conventions; if no analogue exists, propose the smallest precedent future features can reuse. If a design conflicts with an established convention, compare adapting the design, refactoring the affected boundary, and a contained exception. Review the final diff against the chosen pattern and approved deviations rather than enforcing speculative conventions.
+
 ## Implement the study case
 
 1. Inspect the repository's manifests, entry points, tests, conventions, and existing domain modules. Establish how the requested feature is expected to run. Start a new project only when the assignment requires it.
