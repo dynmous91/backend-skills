@@ -1,11 +1,11 @@
 ---
 name: backend-engineering
-description: Analyze, design, review, and diagnose backend services in Node.js, TypeScript, and Go (Golang), including APIs, PostgreSQL, Redis, and distributed systems.
+description: Analyze, design, implement, refactor, review, and debug backend applications, APIs, workers, integrations, and distributed systems across languages, frameworks, runtimes, databases, and infrastructure.
 ---
 
 # Backend engineering
 
-Reason from API contracts, data integrity, workload, and operating constraints. Inspect the existing entry points, dependencies, service ownership, and client expectations before proposing a change. Use the team's existing stack and conventions where they fit.
+Reason from API contracts, data integrity, workload, and operating constraints. Inspect the existing entry points, dependencies, service ownership, and client expectations before proposing a change. Use the team's existing stack and conventions where they fit. The engineering principles and patterns in this skill are independent of programming language, framework, or vendor; select idiomatic implementations for the actual environment rather than requiring a particular stack.
 
 ## Shared operating workflow
 
@@ -41,6 +41,19 @@ When the confirmed scope includes reusable defensive security monitoring, securi
 
 When the authorized work includes executing a project, experiment, software, script, or automation that produces a reusable artifact, create or update its README with the purpose, implementation, reproducible execution instructions, and observed results. Use `project-documentation` for the template and update only relevant sections for incremental changes. A standalone analysis or design request uses its confirmed deliverables instead.
 
+## Business-driven clean code and design patterns
+
+Treat the business problem as the source of structure, not a pattern catalog. Use abstraction to separate what must be achieved (business intent and guarantees) from how a particular backend tool implements it. Define stable responsibilities and contracts first, then select the simplest idiomatic realization for the actual stack. Apply Robert C. Martin's Clean Code and Clean Architecture principles pragmatically: intention-revealing domain names, cohesive functions, explicit dependencies, stable business contracts, isolated external effects, and observable errors. Do not mandate classes, layers, or factories where straightforward code is sufficient.
+
+- Use [references/engineering-foundations.md](references/engineering-foundations.md) for source attribution and decision support. These are established principles and patterns from published research, books, practitioner catalogs, and standards; this collection provides application guidance, not a new theory. For material choices, connect the relevant source to the business problem, actual implementation constraints and verification evidence.
+- Before implementation, map **business requirement → use case → rules/invariants → boundaries and failure modes → pattern choice → acceptance evidence**. Use the business vocabulary consistently in modules, functions, types, tests, and documentation.
+- For new features, material changes, and structural reviews, read [references/backend-code-patterns.md](references/backend-code-patterns.md). Select patterns from the actual change pressures and existing code. Follow the reference's conventions for locating, extending, debugging, and verifying a feature.
+- Prefer a feature-based modular service with explicit dependency wiring when the workload and repository fit. Use plain functions or constructors first; introduce Factory, Strategy, Adapter, Repository, transaction boundaries, or other patterns when their benefits are concrete.
+- Follow the abstraction-first method in the reference: distinguish business, logical, and implementation concerns; expose meaningful behavior, state and failure guarantees rather than tool-specific details. Introduce an abstraction only when it clarifies the domain, isolates a meaningful dependency, or supports a demonstrated change/test need. Do not create a universal wrapper across incompatible tools or hide their different semantics.
+- Apply patterns at the appropriate level: code, application architecture, persistence, integration, messaging, or deployment. A pattern can be expressed through functions, classes, interfaces, traits, modules, native framework facilities, SQL constraints, or managed services. Use a language-neutral contract and acceptance criteria first; use the reference's ecosystem mapping and optional runnable examples only when relevant. Do not make any reference implementation the default stack or mechanically translate its folder structure into another ecosystem.
+- For a defect, trace the real execution path, reproduce the failing contract, fix the responsible boundary, and verify regression and adjacent behavior. Do not introduce an architecture rewrite as a side effect of a local fix.
+- Derive quality targets from business impact, baseline, scale, and failure tolerance. Evaluate correctness, maintainability, testability, security, reliability, performance, scalability, and operating cost as relevant. Record measured evidence separately from proposed targets; a clean layout or named pattern does not prove any of these qualities.
+
 ## Architecture and correctness
 
 - Review where state is authoritative, what must be atomic, and how callers see errors or uncertainty. Define authentication and object or tenant authorization at the correct boundary. Evaluate deadlines, retries, duplicate requests, and asynchronous delivery across the full path. Preserve compatibility with existing clients and records.
@@ -60,7 +73,7 @@ When backend and consumer work is coordinated independently, treat the agreed AP
 
 ## Evaluate the stack
 
-Set the API contract, transaction and persistence guarantees, concurrency model, and latency goals first. Compare the existing stack with feasible alternatives using ecosystem fit, team maintenance, migration effort, measured workload behavior, and operating cost. PostgreSQL is a relational candidate when the contract benefits from its query and transaction capabilities. Redis is a candidate when a cache or coordination layer has justified semantics and failure handling. Assess Node.js/TypeScript, Go, and other runtimes against the service's requirements when language selection is in scope.
+Set the API contract, transaction and persistence guarantees, concurrency model, and latency goals first. Compare the existing stack with feasible alternatives using ecosystem fit, team maintenance, migration effort, measured workload behavior, and operating cost. PostgreSQL is a relational candidate when the contract benefits from its query and transaction capabilities. Redis is a candidate when a cache or coordination layer has justified semantics and failure handling. Assess candidate languages, frameworks, runtimes, storage, protocols and execution models against the service's requirements only when technology selection is in scope. The candidates below are examples, not a supported-stack boundary.
 
 ### Language and framework candidates
 
@@ -84,6 +97,8 @@ Set the API contract, transaction and persistence guarantees, concurrency model,
 - **Durable workflow.** Evaluate Temporal when a multi-step process needs persistent progress, timers, and controlled recovery. For independent short tasks, compare a queue and worker first. Design retryable activities and external writes for duplicate execution and verify behavior when a dependency times out after acting. [Temporal durable execution](https://docs.temporal.io/durable-execution)
 
 ## Investigate the runtime in use
+
+Adapt investigation to the deployed runtime, framework, database, queue and execution model. The examples below are not exhaustive; use native profiling, testing, tracing and diagnostics for other stacks.
 
 - **Node.js and TypeScript** — Check runtime validation for external inputs, error propagation across promises, cancellation, and bounded concurrency. Distinguish blocked event-loop time from I/O, worker pool, connection pool, or dependency delay. Use profiling evidence before recommending workers, queues, or a runtime change. [Node.js diagnostics](https://nodejs.org/learn/diagnostics/poor-performance)
 - **Go** — Follow context deadlines and cancellation across service and database calls. Inspect goroutine lifetime, ownership of channels and shared state, and whether work can outlive its caller. Use race detection and profiles on representative paths when relevant. Treat test coverage as part of interpreting a clean race detector result. [Go race detector](https://go.dev/doc/articles/race_detector)

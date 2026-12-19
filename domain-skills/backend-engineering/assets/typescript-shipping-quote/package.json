@@ -1,0 +1,11 @@
+{
+  "name": "shipping-quote-pattern-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test *.test.ts"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
