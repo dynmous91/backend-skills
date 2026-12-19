@@ -4,9 +4,22 @@ Each skill consists of a named folder containing `SKILL.md` and any supporting r
 
 Apply the concepts and decision criteria to the problem first. Evaluate named tools as candidates when the task calls for a technology decision or the existing environment already uses them.
 
-Every skill contains the same [operating workflow](senior-problem-solving/SKILL.md#shared-operating-workflow) so it works independently. When updating the shared behavior in this collection, apply the same change to every copy. The workflow follows evidence-led discovery, architectural pattern fit, scoped decisions, contract-first coordination, implementation, independent verification, and evidence-based reporting. It scales from a single agent to coordinated specialists only when delegation is authorized and worthwhile.
+The 16 core and domain skills contain the same [operating workflow](senior-problem-solving/SKILL.md#shared-operating-workflow) so it works independently. When updating the shared behavior in this collection, apply the same change to every copy. The orchestration companion adds optional depth without running the shared workflow again. The workflow follows evidence-led discovery, architectural pattern fit, scoped decisions, contract-first coordination, implementation, independent verification, and evidence-based reporting. It scales from a single agent to coordinated specialists only when delegation is authorized and worthwhile.
 
 Start with [senior problem solving](senior-problem-solving/SKILL.md) when you want one skill to draw on the relevant domains. It includes a domain guide and can be used independently. Use the specialists below for additional depth or focused assignments.
+
+## Collection architecture
+
+The collection separates the reusable method, coordination of complex work, and domain-specific engineering expertise.
+
+| Layer | Responsibility | Entry point |
+| --- | --- | --- |
+| Core methodology | Problem framing, evidence gathering, pattern analysis, decisions, execution and verification | [Senior problem solving](senior-problem-solving/SKILL.md#shared-operating-workflow) |
+| Orchestration | Task decomposition, authorized delegation, shared contracts and integration | [Engineering orchestration](engineering-orchestration/SKILL.md) |
+| Context and knowledge management (orchestration) | Context isolation, decision persistence, progress tracking, feedback loops and context compression | [Context management protocol](engineering-orchestration/references/context-management.md) |
+| Domain skills | Software, AI, data, security, operations, quality and communication expertise | Choose the relevant specialists below |
+
+The core methodology applies once per task. Domain skills provide the technical criteria. Load orchestration when coordinating independent work or retaining continuity across a substantial multi-stage task; it also supports single-agent work and never grants permission to delegate or mutate external systems.
 
 The [engineering lifecycle quick reference](LIFECYCLE.md) maps development and maintenance phases to the skills and provides a reusable prompt pattern.
 

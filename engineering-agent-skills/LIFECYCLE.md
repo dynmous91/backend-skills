@@ -23,6 +23,7 @@ Use the shared operating workflow once across the selected skills. For an existi
 
 - **Focused work:** handle directly with evidence and relevant checks.
 - **Complex independent work:** when delegation is authorized and available, coordinate read-only explorers, scoped implementers and independent reviewers. Agree on cross-component contracts before parallel implementation and isolate concurrent writes.
+- **Continuity:** for longer tasks or handoffs, apply [engineering orchestration](engineering-orchestration/SKILL.md) and its context-management protocol. Track accepted decisions, task state, source revisions and verification evidence in existing authorized records; resume by checking that those records are current.
 - **Delivery:** verify actual behavior against acceptance criteria, report checks and side effects, distinguish unresolved risks, and keep decisions in existing authorized project records. Use manual acceptance testing when real user or environment validation is needed.
 
 ## Security and engineering metrics throughout the cycle
