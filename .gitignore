@@ -1,0 +1,9 @@
+# Machine-specific links created by engineering-agent-skills/install.sh
+.agents/skills/
+.claude/skills/
+
+target/
+.env
+
+# Local experiments
+/experiments/
