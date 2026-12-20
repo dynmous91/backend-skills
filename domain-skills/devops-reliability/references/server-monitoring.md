@@ -17,18 +17,7 @@ Select applicable methods using architecture and operating objectives. Use consi
 
 ## Recommended dashboard views
 
-Keep the first view understandable to the operator. Provide details by environment, service, host or instance, and time range where appropriate. Use applicable views and metrics that reflect the actual server and application behavior.
-
-| View | Representative information |
-| --- | --- |
-| Service overview | Availability, health, uptime, request or operation rate, success/error rate, response latency, and active alerts |
-| Server resources | CPU utilization and load, memory and swap, disk capacity, filesystem and I/O behavior, network traffic and errors, and resource saturation |
-| Processes or containers | Running instances, restarts, health/readiness, resource use versus limits, and relevant version or deployment identity |
-| Application and dependencies | Critical API or job throughput, latency percentiles, error rates, queue lag, database or external-service latency, and relevant business outcomes |
-| Availability and recovery | External probe status, missing or stale data, incident timeline, time to recovery where measured, and applicable SLO or error-budget status |
-| Diagnostics | Useful time-correlated log entries, traces, dependency context, and links to investigation evidence or runbooks |
-
-Provide overview status, charts or trends, active alerts, and drill-down where needed. Show units, time window, source or environment, last updated time, and threshold or target. Distinguish a healthy service from an unavailable monitoring target or missing data. Use clear labels, readable charts and status text, and accessible interaction. Keep display refresh rates appropriate to telemetry resolution and overhead.
+Use the [operational dashboard standard](operational-dashboards.md) for the coverage matrix, panel descriptions, operator navigation and acceptance criteria; use [telemetry metadata](telemetry-metadata.md) for consistent identity and field semantics. The [observability standards guide](observability-standards.md) describes how to select signals and define operational objectives. Keep the dashboard grounded in the actual monitored targets and instrumentation.
 
 ## Open-source and self-hosted tool choices
 
@@ -43,7 +32,7 @@ Choose by signal types, number and type of targets, operating team, desired UI, 
 | **VictoriaMetrics** | Metrics ingestion and time-series storage when retention, ingestion volume, query needs, or resource efficiency justify evaluating another backend. Combine with compatible dashboards where necessary. [VictoriaMetrics](https://docs.victoriametrics.com/) |
 | **LibreNMS** | Network-device-focused monitoring, including SNMP-managed infrastructure, when switches, routers, and their traffic or port status are in scope. [LibreNMS](https://www.librenms.org/) |
 | **Grafana Loki / OpenObserve / VictoriaLogs** | Centralized log or observability backends when the service requires searchable operational logs or broader signal correlation. Evaluate storage, indexing, query needs, and data access. [Loki](https://grafana.com/docs/loki/latest/) · [OpenObserve](https://github.com/openobserve/openobserve) · [VictoriaMetrics docs](https://docs.victoriametrics.com/) |
-| **OpenTelemetry + Jaeger or a compatible tracing backend** | Standardized collection and distributed trace visualization when multi-service request paths, latency, or dependency debugging need trace evidence. [OpenTelemetry](https://opentelemetry.io/docs/concepts/) · [Jaeger](https://www.jaegertracing.io/docs/latest/) |
+| **OpenTelemetry + Grafana Tempo, Jaeger or compatible tracing backend** | Standardized collection and distributed trace visualization when multi-service request paths, latency, or dependency debugging need trace evidence. [OpenTelemetry](https://opentelemetry.io/docs/concepts/) · [Tempo](https://grafana.com/docs/tempo/latest/) · [Jaeger](https://www.jaegertracing.io/docs/latest/) |
 
 Examples of practical combinations include a host-metrics dashboard and endpoint availability monitor for a small deployment, or host and application exporters plus metric storage, dashboards, and alert routing for multiple services. Add logs and tracing when the diagnostic questions justify them. Existing organization monitoring and native platform metrics may already provide the required coverage.
 

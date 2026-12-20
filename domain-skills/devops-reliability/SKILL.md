@@ -1,6 +1,6 @@
 ---
 name: devops-reliability
-description: Design, implement, review, and operate production delivery and monitoring systems, including infrastructure as code, maintainable configuration, deployment, CI/CD, server and service dashboards, observability, resilience, capacity, and cost.
+description: Design, implement, review, and operate production delivery and monitoring systems, including infrastructure as code, maintainable configuration, deployment, CI/CD, operational dashboards, telemetry metadata, observability, resilience, capacity, and cost.
 ---
 
 # DevOps and reliability
@@ -94,11 +94,22 @@ Treat DevOps configuration as production code. When creating or reviewing infras
 
 ## Server monitoring and operational dashboards
 
-Read [server monitoring patterns and open-source tools](references/server-monitoring.md) when designing, implementing, or reviewing server, infrastructure, or service observability. Define the monitoring objectives from the study case, architecture, expected workloads, resource budgets, service objectives, and operator needs. Use relevant patterns such as the four golden signals, RED, USE, external health checks, and SLO-based alerting to establish meaningful metrics.
+Treat observability as an operational Definition of Done for authorized monitoring implementation and material changes to monitored systems. Select the applicable coverage from requirements, architecture, workload, operator questions, service objectives and budget. For analysis/design only, specify the intended coverage and acceptance criteria; do not deploy monitoring infrastructure or extend the approved change scope.
 
-- Evaluate self-hosted open-source or community editions alongside existing monitoring when they satisfy the requirements. Consider server agents and exporters, a monitoring backend, an accessible dashboard or integrated UI, and alerting. Select simple integrated solutions where they meet the needs, and add specialized telemetry components when their purpose is justified. Compare collection overhead, retention, scalability, integrations, access controls, license or feature availability, and operating cost.
-- For authorized implementation of server or service monitoring, deliver a reachable operational UI with real telemetry. Show current service health and availability, server resources, workload and latency, error signals, and relevant infrastructure or dependency status. Include live or regularly refreshed time-series views, timestamps, clear units and targets, active alerts, and drill-down context appropriate to the operator. Prefer established dashboards or the selected tool's native UI; use `frontend-engineering` for a custom UI when necessary.
-- Keep dashboard queries, telemetry collection, rules, and alert routing reproducible in the project's configuration conventions. Define owners, conditions, recovery actions, and accessible dashboard links. Protect monitoring endpoints, credentials, and sensitive log fields. Verify signal freshness, correct target identities, useful metric values, and representative alert behavior or recovery signals in the authorized environment. A standalone design or review documents the proposed monitoring configuration and verification plan within its confirmed scope.
+Use these complementary references:
+
+- [Observability standards](references/observability-standards.md): establish coverage, service objectives, established SRE patterns, delivery metrics and signal correlation.
+- [Telemetry metadata](references/telemetry-metadata.md): define the identity, provenance, meaning and safe correlation of metrics, logs, traces, events and system inventory.
+- [Operational dashboards](references/operational-dashboards.md): specify operator views, panel metadata, drill-down, configuration and Definition of Done.
+- [Server monitoring patterns and open-source tools](references/server-monitoring.md): choose established collection, storage, visualization and alerting tools based on the deployment and available resources.
+
+For authorized monitoring implementation:
+
+- Deliver a reachable operational dashboard using an existing platform such as Grafana or another suitable native UI, backed by real telemetry. Cover all applicable system, infrastructure, software, business-process, dependency, delivery, reliability, security, cost and observability-health signals. Explicitly document missing, deferred or inapplicable coverage with reasons instead of displaying invented values. Prefer multiple linked views over a crowded dashboard; do not build a custom UI without a justified need and approved scope.
+- Make operational context discoverable: service purpose and owner, environment, running version and deployment, relevant instances and dependencies, last observation, metric definition, units, target, data source and troubleshooting guidance. Use established telemetry conventions, such as OpenTelemetry semantic conventions, and the existing platform's supported schema rather than imposing a universal field spelling.
+- Correlate actual metrics, structured logs, traces and deployment or incident events with consistent identity and time windows. For backend process instrumentation, use the `backend-engineering` companion skill and its process observability reference; consume its emitted telemetry without duplicating logs. For authorized QA or security reporting, link native reports and evidence under the applicable companion skill's access rules rather than replacing their interfaces.
+- Version dashboard definitions, queries, collection settings, rules, alert routing and relevant metadata with the project's configuration. Protect monitoring credentials and endpoints, minimize sensitive and high-cardinality data, and budget storage, retention, sampling and collection overhead.
+- Verify fresh real telemetry, correct identities, known workload and failure behavior, useful drill-down, alert and recovery behavior, no-data versus healthy states, and authorized access. Provide actual dashboard access and runbooks. Record unverified behavior and uncovered requirements; do not claim the monitoring Definition of Done is met while required coverage or evidence is missing.
 
 ## Operate and improve
 
